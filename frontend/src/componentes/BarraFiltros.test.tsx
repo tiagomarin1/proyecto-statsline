@@ -53,6 +53,34 @@ describe('UI-009: filtros y resumen', () => {
     expect(onModificar).toHaveBeenCalled();
   });
 
+  it('al tipear el primer dígito de una métrica el campo no se vuelve a montar ni pierde lo tipeado', () => {
+    render(<BarraFiltros {...base} params={new URLSearchParams()} />);
+    const campo = screen.getByLabelText('% pases completados (mín.)') as HTMLInputElement;
+    fireEvent.change(campo, { target: { value: '8' } });
+    // si el desplegable se vuelve a montar, el campo que tenía el foco queda fuera de la página
+    expect(campo.isConnected).toBe(true);
+    fireEvent.change(campo, { target: { value: '80' } });
+    expect(screen.getByLabelText('% pases completados (mín.)')).toHaveValue(80);
+  });
+
+  it('si llega un mínimo de métrica por la URL, "Métricas tácticas" se abre solo', () => {
+    const { container } = render(
+      <BarraFiltros {...base} params={new URLSearchParams('pases_min=80')} />,
+    );
+    expect(container.querySelector('details')).toHaveAttribute('open');
+  });
+
+  it('borrar el mínimo que se estaba tipeando no cierra "Métricas tácticas"', () => {
+    const { container } = render(<BarraFiltros {...base} params={new URLSearchParams()} />);
+    const detalles = container.querySelector('details') as HTMLDetailsElement;
+    detalles.open = true;
+    fireEvent(detalles, new Event('toggle'));
+    const campo = screen.getByLabelText('% pases completados (mín.)');
+    fireEvent.change(campo, { target: { value: '8' } });
+    fireEvent.change(campo, { target: { value: '' } });
+    expect(container.querySelector('details')).toHaveAttribute('open');
+  });
+
   it('el modo resumen sin filtros dice que se muestran todos los jugadores', () => {
     render(<BarraFiltros {...base} modo="resumen" params={new URLSearchParams()} />);
     expect(screen.getByText('Sin filtros: se muestran todos los jugadores.')).toBeInTheDocument();
