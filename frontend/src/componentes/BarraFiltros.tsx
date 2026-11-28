@@ -56,6 +56,10 @@ export default function BarraFiltros({
   const [valores, setValores] = useState(aplicados);
   const actuales = useRef(valores);
   const temporizador = useRef<ReturnType<typeof setTimeout>>();
+  const hayMetricasAplicadas = METRICAS.some((m) => aplicados[m.nombre] !== undefined);
+  // "Métricas tácticas" lleva su propio estado: tipear un mínimo no lo vuelve a montar (si se
+  // montara de nuevo, el campo perdería el foco y el segundo dígito no llegaría).
+  const [metricasAbiertas, setMetricasAbiertas] = useState(hayMetricasAplicadas);
 
   // Si la URL cambia por otro lado (chip, "Limpiar todo", "Relajar", volver desde la ficha), el
   // formulario la sigue y se cancela lo que estaba pendiente de aplicar.
@@ -63,6 +67,8 @@ export default function BarraFiltros({
     clearTimeout(temporizador.current);
     actuales.current = aplicados;
     setValores(aplicados);
+    // si llega un mínimo de métrica por la URL (perfil, link compartido), se abre solo
+    if (hayMetricasAplicadas) setMetricasAbiertas(true);
     // `clave` resume `aplicados`
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clave]);
@@ -105,7 +111,6 @@ export default function BarraFiltros({
   const invalido = (...campos: string[]) =>
     campos.some((c) => camposInvalidos.includes(c)) || undefined;
 
-  const hayMetricas = METRICAS.some((m) => valores[m.nombre] !== undefined);
   const chips = Object.entries(aplicados);
 
   const formulario = (
@@ -203,8 +208,11 @@ export default function BarraFiltros({
         </div>
       </div>
 
-      {/* key: si llega un filtro de métrica por la URL, el desplegable se abre solo */}
-      <details className="bf__mas" key={hayMetricas ? 'abierto' : 'cerrado'} open={hayMetricas}>
+      <details
+        className="bf__mas"
+        open={metricasAbiertas}
+        onToggle={(e) => setMetricasAbiertas(e.currentTarget.open)}
+      >
         <summary>Métricas tácticas</summary>
         <div className="bf__fila bf__fila--metricas">
           {METRICAS.map((m) => (

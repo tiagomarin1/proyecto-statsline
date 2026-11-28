@@ -2,6 +2,9 @@
 
 Se agrega una línea cada vez que una feature pasa a `hecho`, en el mismo commit.
 
+## 2026-11-28 (mínimos de métrica que perdían un dígito)
+- UI-009: en Buscar, al tipear "80" en "% pases completados (mín.)" el filtro quedaba en 8. El desplegable "Métricas tácticas" se volvía a montar con el primer dígito (su `key` dependía de si había algún mínimo cargado), el campo perdía el foco y el segundo dígito no llegaba. Ahora el desplegable tiene su propio estado: se abre solo si llega un mínimo por la URL y no se cierra al borrar lo tipeado. Lo detectó la grabación de la demo para UADE Startup. Solo frontend.
+
 ## 2026-11-27 (home: mini demos y demo guiada)
 - UI-014 (en testing): las dos secciones de la home debajo del hero dejan de ser tres tarjetas iguales. "Por qué StatsLine" pasa a ser un bento: la razón de los filtros ocupa la tarjeta grande y cada razón muestra una mini demo de la app (chips que se aplican y los primeros candidatos, barras verde, amarilla y roja, la estrella del seguimiento) en lugar de un ícono. "Cómo funciona" pasa a ser una demo guiada: los tres pasos son pestañas y una ventana de la app avanza sola cada 4 segundos cuando la sección está en pantalla, con "Pausar demo"; elegir un paso la frena y las flechas del teclado recorren los pasos. Las cifras son de ejemplo ("Jugador A/B/C", rótulo "Ejemplo"). Con movimiento reducido nada se mueve solo. Solo frontend.
 
