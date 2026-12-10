@@ -57,7 +57,7 @@ El equipo escribió el 14/11 al soporte de Sportmonks y recibió respuesta el 15
 
 Advertencias de Sportmonks: la profundidad cambia mucho entre ligas, y las estadísticas detalladas (pases, duelos, intercepciones) no están en todas.
 
-Alcance de esta confirmación: es una **respuesta de soporte por mail, no un contrato firmado**, y se refiere al plan Básico (la prueba fue cancelada después, ver más abajo). Corrige la nota anterior de este documento que daba el permiso de uso comercial como pendiente para Sportmonks. **Primera D**: figura en la cobertura declarada, pero su profundidad quedó **sin medir** (se midieron Liga Profesional, Primera Nacional, Federal A, B Metro y C).
+Alcance de esta confirmación: es una **respuesta de soporte por mail, no un contrato firmado**, y se refiere al plan Básico (la prueba fue cancelada después, ver más abajo). **Primera D**: figura en la cobertura declarada, pero su profundidad quedó **sin medir** (se midieron Liga Profesional, Primera Nacional, Federal A, B Metro y C).
 
 ## Pedidos enviados (confirmado por el equipo el 10/12/2026)
 
