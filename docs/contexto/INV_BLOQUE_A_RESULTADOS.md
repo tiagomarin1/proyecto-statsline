@@ -108,3 +108,23 @@ Conclusiones:
 - Faltan los **partidos perdidos**. Se podrían estimar cruzando la fecha de fin con los partidos del equipo (cálculo propio, a validar).
 - La muestra es chica (15 por liga) y de un solo listado: el margen de error es grande. Para decidir hay que repetirla con más jugadores y con Sportmonks (INV-01).
 - Respuesta a la pregunta 11: **el historial de lesiones existe, por ahora, solo para la Liga Profesional con esta fuente.** Hay que decidir si se muestra solo ahí.
+
+## INV-01: Sportmonks (plan Starter, prueba de 14 días desde 10/12/2026) — medido
+
+Medición completa (no muestra) de las 5 ligas del plan, temporada 2026, con 313 llamadas (límite del plan: 2000 por hora).
+Ruta de plantel: `squads/teams/{id}` (campos `start` y `end`). Ruta de lesiones: `teams/{id}?include=sidelined.type` (campos tipo, fecha de inicio, fecha de fin, partidos perdidos).
+
+| Liga | Equipos | Jugadores en plantel | Con fecha `end` | Lesiones devueltas | Con fecha de fin de lesión |
+|---|---|---|---|---|---|
+| Liga Profesional | 31 | 897 | 882 (98 %) | 37 | 17 |
+| Primera Nacional | 36 | 1.024 | 885 (86 %) | 8 | 1 |
+| Federal A | 37 | 480 | 436 (91 %) | 0 | 0 |
+| Primera B Metropolitana | 22 | 578 | 547 (95 %) | 9 | 4 |
+| Primera C | 28 | 536 | 127 (24 %) | 1 | 0 |
+
+Hallazgos:
+- Cada lesión trae tipo, fecha de inicio, fecha de fin (a veces vacía) y partidos perdidos. API-Football no trae partidos perdidos.
+- La ruta por equipo devuelve solo lesiones abiertas o recientes: ninguna figura como completada y la más antigua es de 11/2023. No se encontró una ruta de historial por jugador (el include `sidelined` no existe en Player). El historial completo sigue sin confirmarse.
+- Federal A no devolvió ninguna lesión. Primera C casi no tiene contratos.
+- La fecha `end` del plantel parece fin de contrato (muchas caen el 31/12), pero no está confirmado que lo sea. Falta compararla con Transfermarkt para jugadores de la Liga Profesional.
+- Los datos son una foto del 10/12/2026; no se midió cuántos registros cambian por semana.
