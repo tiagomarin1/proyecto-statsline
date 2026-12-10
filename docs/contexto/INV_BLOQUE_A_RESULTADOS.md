@@ -124,7 +124,31 @@ Ruta de plantel: `squads/teams/{id}` (campos `start` y `end`). Ruta de lesiones:
 
 Hallazgos:
 - Cada lesión trae tipo, fecha de inicio, fecha de fin (a veces vacía) y partidos perdidos. API-Football no trae partidos perdidos.
-- La ruta por equipo devuelve solo lesiones abiertas o recientes: ninguna figura como completada y la más antigua es de 11/2023. No se encontró una ruta de historial por jugador (el include `sidelined` no existe en Player). El historial completo sigue sin confirmarse.
+- La ruta por equipo devuelve solo lesiones abiertas o recientes (ninguna completada). El historial sí existe por otra ruta: ver la subsección siguiente. El include `sidelined` no existe en Player.
 - Federal A no devolvió ninguna lesión. Primera C casi no tiene contratos.
 - La fecha `end` del plantel parece fin de contrato (muchas caen el 31/12), pero no está confirmado que lo sea. Falta compararla con Transfermarkt para jugadores de la Liga Profesional.
 - Los datos son una foto del 10/12/2026; no se midió cuántos registros cambian por semana.
+
+### INV-01b: historial de lesiones por partido (Sportmonks) — medido
+
+Ruta: `fixtures/between/{desde}/{hasta}?include=sidelined.sideline;sidelined.type`, con los partidos del 1/1/2025 al 10/12/2026 de las 5 ligas (130 llamadas). Cada partido lista los jugadores indisponibles en esa fecha, con el registro de la lesión (inicio, fin, partidos perdidos, completada o no). Se cuentan lesiones distintas por `sideline_id`.
+
+| Liga | Partidos | Lesiones y sanciones distintas | Jugadores | Con fecha de fin | Con partidos perdidos | Más antigua |
+|---|---|---|---|---|---|---|
+| Liga Profesional | 1.019 | 669 | 467 | 644 | 652 | 5/2023 |
+| Primera Nacional | 1.302 | 104 | 85 | 94 | 99 | 11/2023 |
+| Federal A | 1.075 | 3 | 3 | 3 | 3 | 9/2021 |
+| Primera B Metropolitana | 909 | 19 | 19 | 14 | 18 | 8/2024 |
+| Primera C | 867 | 7 | 7 | 4 | 7 | 3/2024 |
+
+- Hay historial con fecha de inicio, de fin y partidos perdidos para la Liga Profesional (469 de 897 jugadores del plantel actual, aproximadamente; 667 completadas con fecha de fin en más del 95 % de los casos) y, en mucho menor medida, para la Primera Nacional.
+- Algunos registros son sanciones y no lesiones (categoría distinta de `injury`): 91 en Liga Profesional. Los tipos incluyen tarjeta roja.
+- Federal A, Primera B Metropolitana y Primera C tienen muy pocos registros: no alcanzan para una ficha de historial.
+- Solo se capturan lesiones que coinciden con un partido del período medido; las terminadas antes de 2025 no entran.
+
+### INV-01c: contratos de Sportmonks contra Transfermarkt (Liga Profesional) — medido
+
+Se cruzaron los 897 jugadores de plantel de Sportmonks con el dataset de Transfermarkt por fecha de nacimiento más coincidencia de nombre: 770 jugadores cruzados con fecha de contrato en ambos.
+- Fecha de fin idéntica: 676 (88 %). Mismo año: 685 (89 %).
+- Las diferencias suelen ser que Sportmonks tiene una fecha posterior; el dataset de Transfermarkt está congelado desde julio de 2026 y no refleja renovaciones posteriores.
+- Conclusión: el campo `end` del plantel de Sportmonks es el fin de contrato, con la misma fecha que Transfermarkt en 9 de cada 10 casos.
