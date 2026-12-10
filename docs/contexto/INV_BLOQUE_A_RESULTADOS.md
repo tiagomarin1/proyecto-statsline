@@ -1,0 +1,110 @@
+# Resultados del bloque A (sin claves) — 10/12/2026
+
+Etiquetas: **medido** (lo probé con datos reales en esta investigación), **documentado** (leído en la página del proveedor), **sin confirmar**.
+
+## INV-04 — Contrato en transfermarkt-datasets (medido)
+
+Descargué `players`, `clubs`, `competitions`, `player_valuations` y `transfers` del dataset (corte: 6/7/2026, actualizaciones pausadas).
+
+| Dato | Resultado |
+|---|---|
+| Ligas argentinas incluidas | **Solo la Liga Profesional** (código `ARG1`, 32 clubes, 1.261 jugadores). No hay ascenso. |
+| Campo de fin de contrato | **Existe**: `contract_expiration_date`. El README no lo menciona, pero la columna está. |
+| Cobertura de contrato en la Liga Profesional | 1.168 de 1.261 jugadores (**92,6 %**) |
+| Rango de fechas | 31/5/2026 al 31/12/2030 |
+| Contratos ya vencidos al corte (antes del 6/7/2026) | 16 |
+| Cobertura de valor de mercado | 73 % (el equipo midió 72 % con otra base: coherente) |
+| Campo `agent_name` (representante) | 846 de 1.261 jugadores (67 %) |
+| Tabla de lesiones | **No existe** (las 12 tablas del README no la incluyen) |
+
+Conclusiones:
+- La alerta de contrato por vencer es viable **hoy en la Liga Profesional** con datos que ya tenemos. En el ascenso, no hay nada.
+- El dato está congelado en julio: los pases posteriores no figuran. Para alertas reales hay que refrescarlo con Sportmonks o TheStatsAPI (INV-01 y INV-03).
+- Persiste el riesgo de ADR-0004: la licencia CC0 no limpia los derechos de Transfermarkt sobre el contenido.
+- El campo `agent_name` sirve para armar la lista de agencias de INV-12 (ver `INV_12_13_REPRESENTANTES_Y_MARCAS.md`).
+
+## INV-08 — Boletines de la AFA (medido, muestra chica)
+
+Bajé 4 boletines públicos de `assets1.afa.com.ar` y extraje el texto con `pdftotext`. **Probé 1 boletín en profundidad, no 20**: el criterio del informe (20 boletines) sigue abierto.
+
+| Hallazgo | Detalle |
+|---|---|
+| Los PDF tienen texto (no son imágenes) | Se extrae sin OCR |
+| Dos formatos | **Narrativo** en el Tribunal de Disciplina (ej. «Se suspende por dos partidos al jugador X, del Club Y. Regla 12…») y **tabla** `JUGADOR / LIGA / CLUB / SANCION / ART` en el Tribunal del Interior (Federal A y regionales) |
+| Cobertura en un boletín (n.º 6777, 23/10/2025) | Primera División, Primera Nacional, Primera B y Primera C. Primera D: sin verificar |
+| Extracción automática | Con una expresión regular simple saqué **jugador + club en 150 de 218 sanciones (69 %)**. Con más trabajo sube; no es un número final |
+| Publicación continua | Hay boletines hasta el n.º 6950 (22/9/2026) |
+| Problema de cruce | El boletín usa nombre completo («Tomás Agustín Bottari»); las APIs usan nombres cortos. Hace falta un cruce por club y nombre aproximado |
+| Menores | Aparecen sanciones a menores (por ejemplo alcanzapelotas). Hay que excluirlas (criterio del informe) |
+| Autenticidad | La Nación reportó una disputa por la fecha de creación del PDF del boletín 6625. Conviene validar contra la fuente oficial |
+| Contacto que figura en los boletines | `tribunaldisciplina@afa.org.ar` (Tribunal de Disciplina) y `tribunaldisciplinacf@afa.org.ar` (Tribunal del Interior) |
+
+Conclusión: la disciplina oficial (sanciones por jugador) **es automatizable**, con cruce de nombres. Falta el permiso de uso comercial de la AFA (INV-06/INV-07).
+
+## Términos de API-Football (sin confirmar)
+
+- La página `api-football.com/terms` devolvió **403** también desde esta sesión. No lo salteé.
+- Un resultado de búsqueda la resume así: los datos vienen de socios y **la reventa a terceros está prohibida**. No dice nada del uso comercial como SaaS ni de guardar datos.
+- **Pendiente humano:** abrirla en un navegador, copiar el texto completo y pasármelo. Ver `INV_PLAN_CUENTAS_Y_CONTACTOS.md`.
+- Los campos de `/injuries` y `/sidelined` siguen sin confirmar: se ven con una clave real (INV-02).
+
+## Términos de TheStatsAPI (documentado; última actualización 1/4/2026)
+
+| Tema | Qué dice |
+|---|---|
+| Licencia | No exclusiva, intransferible y revocable, para usar los datos «dentro de tus propias aplicaciones y productos» |
+| Mostrar a usuarios finales | **Permitido** en aplicaciones, sitios y herramientas propias |
+| Prohibido | Revender, sublicenciar o redistribuir el dato crudo; republicarlo en bloque como dataset o feed; crear un producto que compita ofreciendo sus datos como fuente o API |
+| Almacenamiento | **Prohíbe cachear o guardar los datos más allá de lo razonablemente necesario para operar la aplicación.** Es ambiguo para StatsLine, que guarda en su base. Hay que preguntarlo por escrito |
+| Atribución | No quitar ni ocultar la fuente «donde se exija» |
+| Cuentas | Prohíbe usar varias cuentas para saltear límites o pruebas gratuitas |
+| Reembolso | 14 días en planes pagos |
+| Contacto | `support@thestatsapi.com` |
+| Uso comercial | Su página de casos de uso dice que todos los planes permiten uso comercial; es marketing, no el contrato |
+
+Conclusión: mostrar sus datos en StatsLine encaja. Guardarlos en nuestra base y exportarlos en PDF **hay que aclararlo por escrito antes de pagar**.
+
+## Ajustes menores (verificados hoy)
+
+| Tema | Resultado | Qué cambia |
+|---|---|---|
+| TransferRoom Summit Buenos Aires | Solo figura la edición del 3 y 4/6/2025. **No encontré edición 2026 ni 2027** | Marcarlo «sin edición anunciada» |
+| Eventos de TransferRoom 2026 | Football Finance Forum, 9/11/2026, Lisboa; Virtual Agency Exchange, 10/6/2026, online | Opcional para agentes |
+| Latam Football Forum | No encontré fecha ni sede confirmada para 2027 | Dejar «a confirmar» |
+| FT Live Business of Football Summit | No lo reverifiqué hoy | Mantener «24 y 25/2/2027» con aviso |
+| Start-Up Chile BIG13 | Postulación **cerrada el 24/11/2026**; la aceleración arranca en el primer semestre de 2027. La convocatoria anterior cerró el 25/5/2026, así que la próxima sería ~mediados de 2027 (inferencia) | Corregir «ventana cerca de mayo de 2027» |
+| Fuego Sagrado (UADE HUB) | Perfil dijo que la próxima edición era para abril de 2026. **No hay fecha 2027 publicada** | Preguntarle a UADE HUB |
+
+## Qué cambia en la presentación y el informe
+
+1. Slide **Contrato**: pasar transfermarkt-datasets de «sin confirmar» a «medido: existe, 92,6 % en Liga Profesional, nada en el ascenso, congelado en julio».
+2. Slide **Perfil** y **Funciones**: INV-08 pasa de «a probar» a «viable con cruce de nombres, falta permiso de la AFA».
+3. Slides **Licencias** y **Camino**: agregar la cláusula de almacenamiento de TheStatsAPI, y corregir las fechas de Start-Up Chile y Fuego Sagrado.
+4. Slide **RR. PP.**: marcar «sin edición anunciada» al TransferRoom Summit de Buenos Aires.
+
+---
+
+# INV-02 — Lesiones en API-Football (medido, plan gratuito) — 10/12/2026
+
+Clave del plan Free (100 consultas por día, unas 10 por minuto, temporadas 2022 a 2024).
+
+| Hallazgo | Resultado |
+|---|---|
+| Bandera de cobertura de lesiones en el catálogo de la API (`/leagues`) | Solo **2025**, en **Liga Profesional (128)** y **Primera Nacional (129)**. Ninguna en Federal A (134), B Metropolitana (131), C (132) ni D (133) |
+| `/injuries` con el plan gratuito | **No probable**: «Free plans do not have access to this season» para 2025 y 2026. En 2024 devuelve 0 filas |
+| `/sidelined` (historial por jugador) | **Funciona en el plan gratuito.** Campos: `type`, `start`, `end`. **No trae partidos perdidos** |
+
+Muestra de 15 jugadores al azar por liga (temporada 2024, página 2 del listado):
+
+| Liga | Jugadores con algún registro | Registros | Con inicio desde 2023 |
+|---|---|---|---|
+| Liga Profesional | 13 de 15 (87 %) | 83 | 19 |
+| Primera Nacional | 4 de 15 (27 %) | 4 | 1 |
+| Torneo Federal A | 0 de 15 | 0 | 0 |
+| Primera B Metropolitana | 0 de 15 | 0 | 0 |
+
+Conclusiones:
+- API-Football sirve para lesiones **solo en la Liga Profesional**. En Primera Nacional la cobertura es parcial y casi sin datos recientes. En el resto no hay nada.
+- Faltan los **partidos perdidos**. Se podrían estimar cruzando la fecha de fin con los partidos del equipo (cálculo propio, a validar).
+- La muestra es chica (15 por liga) y de un solo listado: el margen de error es grande. Para decidir hay que repetirla con más jugadores y con Sportmonks (INV-01).
+- Respuesta a la pregunta 11: **el historial de lesiones existe, por ahora, solo para la Liga Profesional con esta fuente.** Hay que decidir si se muestra solo ahí.
