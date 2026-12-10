@@ -85,7 +85,7 @@ No existe una lista pública completa de qué marca viste a cada club del ascens
 |---|---|---|
 | **IFK** | Viste a unos **diez clubes, todos del ascenso**, en distintas regiones; pasó a vestir a Estudiantes de Río Cuarto (ascendido a Primera) en lugar de Mitre. Sacachispas (Primera C) aparece como ejemplo | El Economista; America Retail |
 | **Mitre** | Figura en tiendas para **Nueva Chicago** y **Gimnasia y Esgrima de Mendoza** 2026 | Listados de tienda; sin confirmación del club |
-| **Joma** | Volverá a vestir a un club argentino en 2027, al terminar un contrato con Kappa el 31/12/2026. Tuvo antecedentes con Almirante Brown y Acassuso | El Economista |
+| **Joma** | Volverá a vestir a un club argentino en 2027 (Tigre, según la prensa), al terminar un contrato con Kappa el 31/12/2026. Tuvo antecedentes con Almirante Brown y Acassuso | El Economista |
 | **Lyon** | Reemplazó a Coach en **Chaco For Ever** (Primera Nacional 2026) | La Voz del Chaco |
 | **Axfiu** | Marca local de **Patronato** (Primera Nacional 2026) | Hora Digital |
 | **Adhoc (Dijema Textil)** | Viste a Central Córdoba de Santiago del Estero hace varios años (marca de la provincia) | El Cronista |

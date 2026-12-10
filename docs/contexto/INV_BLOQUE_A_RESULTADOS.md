@@ -152,3 +152,26 @@ Se cruzaron los 897 jugadores de plantel de Sportmonks con el dataset de Transfe
 - Fecha de fin idéntica: 676 (88 %). Mismo año: 685 (89 %).
 - Las diferencias suelen ser que Sportmonks tiene una fecha posterior; el dataset de Transfermarkt está congelado desde julio de 2026 y no refleja renovaciones posteriores.
 - Conclusión: el campo `end` del plantel de Sportmonks es el fin de contrato, con la misma fecha que Transfermarkt en 9 de cada 10 casos.
+
+---
+
+# Novedades del 10/12/2026 (tarde)
+
+## Sportmonks: la prueba se canceló
+- Sportmonks canceló la prueba de 14 días por detectar **más de una prueba gratuita en cuentas distintas**. Hoy el token cargado solo tiene el plan gratuito, sin las ligas argentinas.
+- **Regla desde ahora:** una sola cuenta y una sola prueba por proveedor. No se abren cuentas nuevas para repetir pruebas.
+- Se redactó una respuesta a su soporte pidiendo reactivar una prueba en la cuenta del equipo (a enviar por el equipo).
+- Todo lo medido antes (INV-01, INV-01b e INV-01c) **sigue válido**. Faltó medir: rendimiento de Sportmonks en Liga Profesional, B Metropolitana y Primera C, y la frecuencia de actualización.
+- Un token no se comparte entre integrantes sin preguntar antes a Sportmonks si sus condiciones lo permiten.
+
+## TheStatsAPI: la prueba trae solo 200 pedidos al mes
+- La prueba de 7 días tiene **200 pedidos por mes** (cabecera `X-Monthly-Quota-Limit`), no los 100.000 del plan Starter. La primera corrida de medición los gastó sin guardar resultados.
+- Catálogo confirmado con la clave real: Argentina tiene 4 competiciones (Campeonato de Reserva, Copa Argentina, Liga Profesional y Primera Nacional).
+- Endpoints relevantes verificados en su referencia: `/football/teams/{id}/players` (`contract_until`, `market_value`) y `/football/teams/{id}/injuries-suspensions?current=false` (historial; trae motivo, inicio y regreso esperado, sin partidos perdidos).
+- Pendiente: respuesta de su soporte (más cupo y licencia). El script de medición está listo y guarda el avance liga por liga.
+
+## Goalserve
+- La prueba no es automática: se pide por formulario y la habilita su equipo. Pendiente de respuesta.
+
+## Presupuesto de datos
+- El equipo subió el tope de datos a **USD 500 a 600 por mes** (antes, USD 150).
