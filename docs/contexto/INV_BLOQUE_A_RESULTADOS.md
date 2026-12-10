@@ -43,6 +43,12 @@ Se bajaron 11 PDF públicos de `assets1.afa.com.ar` y se extrajo el texto con `p
 
 Conclusión: la disciplina oficial (sanciones por jugador) de **Liga Profesional hasta Primera C es automatizable** con cruce de nombres. **Federal A queda mal cubierto** (tabla chica, sin club en algunos boletines). **Primera D sigue sin dato**. Falta el permiso de uso comercial de la AFA (INV-06/INV-07). Como no existe un listado de boletines, el proceso real necesitaría un rastreador que avance por número de boletín, o pedirle a la AFA un acceso ordenado.
 
+## Pedidos enviados (confirmado por el equipo el 10/12/2026)
+
+- **TheStatsAPI:** mail a `support@thestatsapi.com` pidiendo más cupo de prueba y consultando la licencia. Sin respuesta todavía.
+- **Goalserve:** formulario de prueba gratuita enviado. Sin respuesta todavía.
+- Con la respuesta de cada uno, medir con un tope de pedidos igual al cupo real (ver `tsa/medir.py`, hoy con tope de 700 que hay que bajar).
+
 ## iSports API — lectura de páginas públicas (10/12/2026, sin cuenta ni pedidos)
 
 Se leyeron las páginas públicas de `isportsapi.com` (FAQ, productos, documentación, términos). **No se creó cuenta ni se hizo ningún pedido**: todo es **documentado, no medido**.
