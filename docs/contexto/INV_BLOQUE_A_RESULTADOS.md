@@ -23,23 +23,25 @@ Conclusiones:
 - Persiste el riesgo de ADR-0004: la licencia CC0 no limpia los derechos de Transfermarkt sobre el contenido.
 - El campo `agent_name` sirve para armar la lista de agencias de INV-12 (ver `INV_12_13_REPRESENTANTES_Y_MARCAS.md`).
 
-## INV-08 — Boletines de la AFA (medido, muestra chica)
+## INV-08 — Boletines de la AFA (medido el 10/12/2026, 7 boletines)
 
-Bajé 4 boletines públicos de `assets1.afa.com.ar` y extraje el texto con `pdftotext`. **Probé 1 boletín en profundidad, no 20**: el criterio del informe (20 boletines) sigue abierto.
+Se bajaron 11 PDF públicos de `assets1.afa.com.ar` y se extrajo el texto con `pdftotext`. De esos, **7 son boletines de sanciones**: 3 del Tribunal de Disciplina (n.º 6768 del 8/10/2025, 6777 del 23/10/2025, 6877 del 16/4/2026) y 4 del Tribunal del Interior (n.º 69/25, 82/25, 03/26 y 10/26). Los otros 4 son un indulto, un comunicado, un fallo de apelaciones de futsal y el Código Disciplinario. El criterio del informe (20 boletines) sigue abierto: la medición cubre 7 de 20, entre octubre de 2025 y abril de 2026.
 
 | Hallazgo | Detalle |
 |---|---|
-| Los PDF tienen texto (no son imágenes) | Se extrae sin OCR |
-| Dos formatos | **Narrativo** en el Tribunal de Disciplina (ej. «Se suspende por dos partidos al jugador X, del Club Y. Regla 12…») y **tabla** `JUGADOR / LIGA / CLUB / SANCION / ART` en el Tribunal del Interior (Federal A y regionales) |
-| Cobertura en un boletín (n.º 6777, 23/10/2025) | Primera División, Primera Nacional, Primera B y Primera C. Primera D: sin verificar |
-| Extracción automática | Con una expresión regular simple saqué **jugador + club en 150 de 218 sanciones (69 %)**. Con más trabajo sube; no es un número final |
-| Publicación continua | Hay boletines hasta el n.º 6950 (22/9/2026) |
-| Problema de cruce | El boletín usa nombre completo («Tomás Agustín Bottari»); las APIs usan nombres cortos. Hace falta un cruce por club y nombre aproximado |
-| Menores | Aparecen sanciones a menores (por ejemplo alcanzapelotas). Hay que excluirlas (criterio del informe) |
+| Los PDF tienen texto | Se extrae sin OCR |
+| Tribunal de Disciplina (narrativo) | Frases del tipo «Se suspende por dos partidos al jugador X, del Club Y». Con una expresión regular simple se obtuvo **jugador + club en 98–99 % de las sanciones a jugadores**: 157 de 158 (n.º 6768), 156 de 158 (n.º 6777) y 179 de 181 (n.º 6877) |
+| Peso de los jugadores | Los jugadores son entre 72 y 77 % de las sanciones (218 a 235 por boletín); el resto es cuerpo técnico, delegados y multas a clubes. La cifra «69 %» de la medición anterior mezclaba ambos tipos |
+| Tribunal del Interior (Federal A, regionales) | Boletines mucho más chicos y de **otro formato**: la mayoría es de recursos y reconsideraciones, con el DNI del jugador. La tabla `JUGADOR / LIGA / SANCION / ART` tiene 3 a 8 filas por boletín; en el n.º 69/25 **no trae club** y en el 03/26 los clubes vienen abreviados y cortados en dos líneas («G. ANTONIO FRANCO»). El n.º 10/26 no tiene tabla |
+| Cobertura por categoría | Los boletines 6768 y 6877 traen secciones de Primera L.P.F., Proyección, Primera Nacional, Primera B, Tercera B, Primera C y Tercera C. **No hay sección de Primera D** en ninguno de los 3 del Tribunal de Disciplina; queda sin confirmar si no hay sanciones o se publican en otro lado |
+| Ruido a descartar | Futsal, fútbol femenino, juveniles, infantil y playa son entre 55 y 70 % de las sanciones de cada boletín |
+| Publicación | Hay boletines hasta el n.º 6950 (22/9/2026). No se encontró un índice navegable: `afa.com.ar/es/pages/boletines` devolvió 404 y los PDF solo aparecen por buscador. Las rutas de los archivos no siguen un patrón (`/2025/MARU/…`, `/2026/Lau/…`, `/2026/BOLETINES/…`) |
+| Cruce de nombres | El boletín usa nombre completo («Faustino Messina»); las APIs usan nombres cortos. Hace falta cruzar por club y nombre aproximado. Los clubes también varían («Racing Club», «Club Atlético de Rafaela») |
+| Menores | Aparecen sanciones a menores (por ejemplo alcanzapelotas); hay que excluirlas. Los boletines del Interior publican el DNI: no debe guardarse |
 | Autenticidad | La Nación reportó una disputa por la fecha de creación del PDF del boletín 6625. Conviene validar contra la fuente oficial |
 | Contacto que figura en los boletines | `tribunaldisciplina@afa.org.ar` (Tribunal de Disciplina) y `tribunaldisciplinacf@afa.org.ar` (Tribunal del Interior) |
 
-Conclusión: la disciplina oficial (sanciones por jugador) **es automatizable**, con cruce de nombres. Falta el permiso de uso comercial de la AFA (INV-06/INV-07).
+Conclusión: la disciplina oficial (sanciones por jugador) de **Liga Profesional hasta Primera C es automatizable** con cruce de nombres. **Federal A queda mal cubierto** (tabla chica, sin club en algunos boletines). **Primera D sigue sin dato**. Falta el permiso de uso comercial de la AFA (INV-06/INV-07). Como no existe un listado de boletines, el proceso real necesitaría un rastreador que avance por número de boletín, o pedirle a la AFA un acceso ordenado.
 
 ## Términos de API-Football (sin confirmar)
 
