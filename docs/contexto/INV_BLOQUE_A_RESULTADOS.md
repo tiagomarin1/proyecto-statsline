@@ -43,6 +43,22 @@ Se bajaron 11 PDF públicos de `assets1.afa.com.ar` y se extrajo el texto con `p
 
 Conclusión: la disciplina oficial (sanciones por jugador) de **Liga Profesional hasta Primera C es automatizable** con cruce de nombres. **Federal A queda mal cubierto** (tabla chica, sin club en algunos boletines). **Primera D sigue sin dato**. Falta el permiso de uso comercial de la AFA (INV-06/INV-07). Como no existe un listado de boletines, el proceso real necesitaría un rastreador que avance por número de boletín, o pedirle a la AFA un acceso ordenado.
 
+## iSports API — lectura de páginas públicas (10/12/2026, sin cuenta ni pedidos)
+
+Se leyeron las páginas públicas de `isportsapi.com` (FAQ, productos, documentación, términos). **No se creó cuenta ni se hizo ningún pedido**: todo es **documentado, no medido**.
+
+| Tema | Lo que dice el sitio |
+|---|---|
+| Prueba | 15 días, sin tarjeta, **200 pedidos por día por deporte** (se renueva cada día, a diferencia de TheStatsAPI); datos en vivo con 2 minutos de demora; una prueba por deporte y por cuenta. Prórroga «caso por caso» por soporte |
+| Cobertura | «2.000+ ligas y copas, 140+ países». La lista de países y ligas se obtiene con un pedido a la API: **no se puede ver Argentina por categoría sin cuenta**. En la home figura «Argentine Division 1» y el ejemplo de la documentación incluye a un jugador argentino |
+| Precios (lista, USD) | Live Data (incluye perfil de jugador con `contractEndDate`, lesiones y suspensiones): **449/mes**, 1.199/trimestre, 3.999/año. Stats (estadísticas por jugador y partido): **299/mes**. Los dos juntos: **748/mes**, por encima del tope de USD 500 a 600. Hay «plan a medida» por ligas elegidas, sin precio publicado |
+| Lesiones | El endpoint trae solo lesionados y suspendidos de **las 8 horas anteriores y los 3 días siguientes**, con `reason`, sin fecha de inicio, sin regreso esperado, sin partidos perdidos y sin historial. No sirve para el pedido del equipo (tipo, inicio, fin, partidos perdidos) |
+| Contrato | El perfil de jugador declara `contractEndDate`. Cobertura por liga: sin medir |
+| Estadísticas de jugador | Declara totales de temporada y por partido (tiros, pases, entradas, xG, duelos). Cobertura por liga: sin medir |
+| Términos | Las condiciones no hablan de almacenamiento, reventa ni uso en una plataforma comercial: **hay que preguntarlo por escrito** (tickets de soporte). Pagos finales, sin reembolso |
+
+Conclusión: **no vale gastar la prueba todavía**. Sus lesiones son más pobres que las de Sportmonks y TheStatsAPI, y el precio de lista para lo que haría falta supera el tope. Podría servir si la prueba de 15 días (renovable por día) permite medir contrato y rendimiento en Primera Nacional, Federal A y B Metro; eso **sí tiene sentido probarlo** cuando haya un integrante con cuenta propia libre de pruebas, con una sola cuenta y una sola prueba (regla vigente).
+
 ## Términos de API-Football (sin confirmar)
 
 - La página `api-football.com/terms` devolvió **403** también desde esta sesión. No lo salteé.
