@@ -43,6 +43,22 @@ Se bajaron 11 PDF públicos de `assets1.afa.com.ar` y se extrajo el texto con `p
 
 Conclusión: la disciplina oficial (sanciones por jugador) de **Liga Profesional hasta Primera C es automatizable** con cruce de nombres. **Federal A queda mal cubierto** (tabla chica, sin club en algunos boletines). **Primera D sigue sin dato**. Falta el permiso de uso comercial de la AFA (INV-06/INV-07). Como no existe un listado de boletines, el proceso real necesitaría un rastreador que avance por número de boletín, o pedirle a la AFA un acceso ordenado.
 
+## Sportmonks: respuesta escrita sobre uso comercial (mail del 15/11/2026, ticket Sportmonks-115427)
+
+El equipo escribió el 14/11 al soporte de Sportmonks y recibió respuesta el 15/11 (firma: Kim). Lo que confirmó, **para el plan Básico**:
+
+| Pregunta | Respuesta de Sportmonks |
+|---|---|
+| Mostrar estadísticas en un producto web comercial | **Sí**, dentro de la propia plataforma, siempre que no se revenda ni se redistribuya el feed sin procesar (según sus términos de servicio). **No exige atribución** |
+| Guardar los datos en una base propia y actualizar a diario | **Sí** |
+| Ligas y límites del plan Básico | 5 ligas y **2.000 pedidos por entidad por hora**. Figuran en su cobertura: Primera Nacional, Torneo Federal A, Primera B Metropolitana, Primera C y **Primera D Metropolitana** |
+| Prueba de 14 días | Mismas ligas y mismo límite que el plan. El complemento de Datos Históricos **no tiene prueba** (pago único adelantado) |
+| Historial de transferencias en ligas bajas | **No garantizado**: la exhaustividad varía, sobre todo en las ligas inferiores |
+
+Advertencias de Sportmonks: la profundidad cambia mucho entre ligas, y las estadísticas detalladas (pases, duelos, intercepciones) no están en todas.
+
+Alcance de esta confirmación: es una **respuesta de soporte por mail, no un contrato firmado**, y se refiere al plan Básico (la prueba fue cancelada después, ver más abajo). Corrige la nota anterior de este documento que daba el permiso de uso comercial como pendiente para Sportmonks. **Primera D**: figura en la cobertura declarada, pero su profundidad quedó **sin medir** (se midieron Liga Profesional, Primera Nacional, Federal A, B Metro y C).
+
 ## Pedidos enviados (confirmado por el equipo el 10/12/2026)
 
 - **TheStatsAPI:** mail a `support@thestatsapi.com` pidiendo más cupo de prueba y consultando la licencia. Sin respuesta todavía.
