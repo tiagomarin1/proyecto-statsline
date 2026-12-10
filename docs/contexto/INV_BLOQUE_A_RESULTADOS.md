@@ -141,7 +141,7 @@ Ruta: `fixtures/between/{desde}/{hasta}?include=sidelined.sideline;sidelined.typ
 | Primera B Metropolitana | 909 | 19 | 19 | 14 | 18 | 8/2024 |
 | Primera C | 867 | 7 | 7 | 4 | 7 | 3/2024 |
 
-- Hay historial con fecha de inicio, de fin y partidos perdidos para la Liga Profesional (469 de 897 jugadores del plantel actual, aproximadamente; 667 completadas con fecha de fin en más del 95 % de los casos) y, en mucho menor medida, para la Primera Nacional.
+- Hay historial con fecha de inicio, de fin y partidos perdidos para la Liga Profesional (467 jugadores distintos, contra 897 en el plantel actual; 644 de 669 registros con fecha de fin y 631 marcados como completados) y, en mucho menor medida, para la Primera Nacional.
 - Algunos registros son sanciones y no lesiones (categoría distinta de `injury`): 91 en Liga Profesional. Los tipos incluyen tarjeta roja.
 - Federal A, Primera B Metropolitana y Primera C tienen muy pocos registros: no alcanzan para una ficha de historial.
 - Solo se capturan lesiones que coinciden con un partido del período medido; las terminadas antes de 2025 no entran.
