@@ -51,7 +51,7 @@ Lesiones (`sidelined`, por equipo de la temporada): registros con tipo, categor�
 - **Fotos:** solo la Liga Profesional pasa cerca del 80 % (72 %, no llega). En el ascenso casi todas son la imagen genérica. Transfermarkt sigue siendo el que cubre fotos en la Liga Profesional (100 %).
 - **Escudos:** 97 a 100 % en tres ligas; Primera C (79 %) y Federal A (70 %) no llegan al 80 %.
 - **Lesiones:** poco volumen fuera de la Liga Profesional. Que no haya registros no prueba que no haya lesionados: puede ser que no los carguen. Para LES-001 conviene mostrar "Dato no disponible" y no "sin lesiones" (RN-008).
-- Los fines de contrato de Primera Nacional, B Metropolitana y Federal A **no son confiables solos**: 357 a 701 por liga figuran por vencer en 6 meses, algo que sugiere que muchos vencen todos el 31/12 por defecto. Hay que validarlo con una muestra a mano antes de usarlo en alertas.
+- Los fines de contrato del ascenso **no son confiables solos**: casi todos caen el 31/12/2026 (ver más abajo la comparación con Transfermarkt). Hay que validarlos con una muestra a mano antes de usarlos en alertas.
 - Faltan sin medir: sanciones y tarjetas (no se consultó) y la calidad de los datos de rendimiento.
 
 ## 1.b Comparación por función y por liga con las demás fuentes (11/12/2026)
@@ -82,6 +82,43 @@ Misma regla de etiquetas. Solo Transfermarkt y Sportmonks tienen números medido
 | **Tarjetas** (JUG-005) | No | Sin consultar | Completas en Liga Prof.; en el ascenso solo minutos y posición [medido 14/11] | `discipline` [documentado] | Sí, tarjetas por jugador [medido en la página de la API] | Goalserve sin confirmar |
 | **Sanciones** | No | Sin consultar | Sin confirmar | Sin confirmar | No | Ninguna fuente medida |
 | **Representante** (PER-002) | 70 % en Liga Prof. [medido] | No | No | No | No | BDFA y Wikidata sin confirmar |
+
+### Sportmonks: contratos, tarjetas, sanciones y lesiones en detalle [medido 11/12/2026]
+
+Mismos datos de la prueba de 14 días (temporada 2026). Tarjetas con una muestra al azar de 30 jugadores por liga (`/players/{id}?include=statistics.details`); contratos y lesiones sobre todos los jugadores y equipos de cada liga.
+
+**Contratos del ascenso: qué tan confiables son las fechas**
+
+| Liga | Jugadores con fin de contrato | De esos, con fin el 31/12/2026 | Comentario |
+|---|---|---|---|
+| Liga Profesional | 885 | 357 (40 %) | Reparto parejo entre años (2026 a 2030) |
+| Primera Nacional | 885 | 701 (79 %) | Concentrado |
+| B Metropolitana | 547 | 497 (91 %) | Casi todos igual |
+| Federal A | 436 | 393 (90 %) | Casi todos igual |
+| Primera C | 127 | 122 (96 %) | Casi todos igual, y solo 24 % tiene fecha |
+
+- **Control contra Transfermarkt en la Liga Profesional** (cruce por fecha de nacimiento y nombre): de 776 jugadores cruzados, la fecha coincide en **681 (88 %)**. Las diferencias son sobre todo renovaciones posteriores al corte de julio de Transfermarkt (Sportmonks más nuevo). En la Liga Profesional la fecha es confiable.
+- **En el ascenso no hay segunda fuente para comparar.** En Argentina muchos contratos terminan el 31/12, así que una fecha de 31/12 puede ser real, pero un 79 a 96 % en la misma fecha es más compatible con una fecha por defecto cuando no se conoce el contrato. **No se pueden usar para alertas de "por vencer" hasta validarlos a mano** (issue de validación de contratos).
+
+**Tarjetas y minutos (30 jugadores al azar por liga)**
+
+| Liga | Con alguna estadística de la temporada | Con minutos jugados | Con amarillas cargadas | Con rojas cargadas |
+|---|---|---|---|---|
+| Liga Profesional | 30 de 30 | 29 | 18 | 2 |
+| Primera Nacional | 27 de 30 | 27 | 19 | 2 |
+| B Metropolitana | 19 de 30 | **0** | 15 | 5 |
+| Federal A | 22 de 30 | 22 | 19 | 3 |
+| Primera C | **2 de 30** | 0 | 0 | 1 |
+
+- Las tarjetas **solo aparecen cuando el jugador tiene al menos una**: que falte "Yellowcards" en un jugador con minutos significa 0, no dato faltante. En cambio, un jugador **sin estadística de la temporada** es dato faltante ("Dato no disponible", RN-008).
+- Liga Profesional, Primera Nacional y Federal A traen estadísticas completas (minutos, pases, duelos, rating). **B Metropolitana trae solo goles, tarjetas y cambios, sin minutos**; Primera C casi nada.
+
+**Sanciones:** hay **3 registros** en las cinco ligas (categoría `suspended`): "No Eligibility" (Liga Profesional, 3 partidos), "Red Card Suspension" (Primera Nacional, 2 partidos) y "Suspension Through Sports Court" (Primera C, 59 partidos). Traen tipo, fecha de inicio, fecha de fin (a veces vacía) y partidos perdidos, pero **solo las vigentes**: no es un historial disciplinario.
+
+**Lesiones en detalle:** 56 registros de la categoría `sidelined`, 53 lesiones y 3 sanciones.
+- **Todos están vigentes** (ninguno completado). El más antiguo es de noviembre de 2023. Mediana de 21,5 partidos perdidos (máximo 116); solo 23 de 56 tienen fecha de fin (mediana de 232 días). **No hay lesiones ya curadas**, así que no sirve para un historial (LES-001); sirve para saber quién está lesionado ahora.
+- Hay 26 tipos distintos. **Ligamento cruzado: 24 de 53** (más de 4 de cada 10); el resto son desgarros, fracturas, cirugías y "Unknown Injury" (3). Esto sugiere que solo se cargan lesiones largas o graves y que las lesiones cortas (golpes, sobrecargas) no aparecen.
+- No encontré un endpoint de lesiones por jugador: el `include=sidelined` solo existe sobre equipos.
 
 ### API-Football, plan gratuito, temporada 2024 [medido 11/12/2026]
 
