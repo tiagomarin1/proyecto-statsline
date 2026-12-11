@@ -631,6 +631,132 @@ Usada en: JUG-004, UI-010, CMP-007 y CMP-002.
 
 ---
 
+### RN-039 Situación contractual (propuesta, 11/12/2026)
+
+Se calcula con la fecha de fin de contrato y si el jugador tiene equipo en la fuente. Con "hoy" como la fecha de la consulta:
+
+- `libre`: la fuente dice que no tiene equipo.
+- `vencido`: tiene equipo y el fin de contrato es anterior a hoy.
+- `por_vencer`: el fin de contrato es hoy o hasta 6 meses después **(el plazo es un supuesto; se valida con usuarios)**.
+- `con_contrato`: el fin de contrato es posterior a 6 meses.
+- Sin fecha y con equipo: **dato no disponible** (RN-008). Nunca se supone `libre` ni `con_contrato`.
+
+**Ejemplo (hoy 11/12/2026):** fin 30/06/2028 → `con_contrato`; fin 31/12/2026 → `por_vencer`; fin 30/06/2026 con equipo → `vencido`; sin equipo → `libre`; sin fecha y con equipo → "Dato no disponible".
+
+Usada en: CON-001, CON-002, ALE-001, PLA-002 y REE-001.
+
+### RN-040 Alertas de seguimiento (propuesta, 11/12/2026)
+
+Se genera una alerta por evento y por usuario que tiene al jugador en su lista (RN-026), al correr la sincronización:
+
+- **Baja de precio:** el valor de mercado nuevo es al menos 10 % menor que el anterior **(el umbral es un supuesto)**.
+- **Queda libre:** la situación pasa a `libre` (RN-039).
+- **Lesión:** aparece una lesión nueva (RN-041).
+- **Cambio de club:** cambia el equipo.
+- Un mismo evento no genera dos alertas, aunque la sincronización se repita. No hay alertas de antes de que el jugador entrara al seguimiento. Si falta el dato anterior o el nuevo, no hay alerta.
+
+**Ejemplo:** EUR 500.000 → EUR 440.000 es -12 %: alerta. EUR 500.000 → EUR 480.000 es -4 %: no hay alerta. Sin valor anterior: no hay alerta.
+
+Usada en: ALE-001.
+
+### RN-041 Lesiones (propuesta, 11/12/2026)
+
+- Cada lesión tiene tipo, fecha de inicio, fecha de fin y partidos perdidos. Sin fecha de fin es "En curso" y el jugador figura "Lesionado".
+- Si la liga no publica lesiones, la ficha dice "Dato no disponible" (RN-008). **Nunca "Sin lesiones"**. Solo se dice "Sin lesiones registradas" si la liga sí las publica y no hay ninguna.
+- Se muestran de la más reciente a la más vieja.
+
+**Ejemplo:** lesión muscular del 10/09/2026 al 05/10/2026 con 4 partidos perdidos, y otra desde el 01/12/2026 sin fin: la primera en la lista es "En curso" y el jugador figura "Lesionado". En una liga sin datos: "Dato no disponible".
+
+Usada en: LES-001, ALE-001 y PLA-002.
+
+### RN-042 Disciplina (propuesta, 11/12/2026)
+
+- Se muestran amarillas, rojas y partidos jugados de la estadística vigente (RN-017).
+- `tarjetas_por_partido = (amarillas + rojas) / partidos`, con dos decimales. Con 0 partidos, "Dato no disponible".
+- Las sanciones solo se muestran si una fuente las trae. **El perfil mediático no se calcula** mientras no haya una fuente medible.
+
+**Ejemplo:** 5 amarillas, 1 roja y 20 partidos → (5 + 1) / 20 = 0,30. Con 0 partidos → "Dato no disponible", no 0.
+
+Usada en: JUG-005.
+
+### RN-043 Fotos y escudos (propuesta, 11/12/2026)
+
+- Se muestra la imagen solo si la URL de la fuente existe. Si no, iniciales del nombre completo.
+- Se usa la URL de la fuente, sin copiar el archivo, y solo si su licencia lo permite.
+- Se implementa si al menos el 80 % de los jugadores y equipos de cada liga tiene imagen **(umbral propuesto)**.
+
+**Ejemplo:** una liga con 412 de 500 jugadores con foto tiene 82 %, así que alcanza. Otra con 300 de 500 tiene 60 %, así que no se muestra en esa liga todavía.
+
+Usada en: JUG-006.
+
+### RN-044 Similitud entre jugadores (propuesta, 11/12/2026; reemplaza a RN-013 si se aprueba)
+
+- Solo entre jugadores de la misma posición (RN-019) y con al menos 4 métricas en común (RN-001). Si no, "No hay datos suficientes".
+- Por cada métrica en común: `diferencia = |A − B| / rango`, donde `rango` es la diferencia entre el percentil 90 y el 10 de esa métrica en la posición, con tope en 1.
+- `similitud = redondear(100 × (1 − promedio de las diferencias))`. Es un **índice de 0 a 100**, no una probabilidad.
+- Se ordena de mayor a menor similitud y desempata el menor valor de mercado.
+
+**Ejemplo:** A tiene pases 80, duelos 6, recuperaciones 5, minutos 1.800 y B tiene 70, 7, 5, 1.700. Rangos: 40, 10, 8 y 1.000. Diferencias: 0,25; 0,10; 0; 0,10. Promedio 0,1125 → similitud 89.
+
+Usada en: JUG-002 y REE-001.
+
+### RN-045 Búsqueda de reemplazo con IA (propuesta, 11/12/2026)
+
+- La lista y el orden salen del cálculo de RN-044. El modelo de lenguaje **no ordena, no filtra ni agrega datos**.
+- La IA solo redacta una explicación a partir de las cifras ya calculadas. Si falla, se muestra la lista con "Explicación no disponible".
+- Al proveedor de IA solo se le envían métricas públicas del jugador, nunca datos del usuario ni del club.
+- Restricciones: presupuesto máximo, edad máxima y situación contractual.
+
+**Ejemplo:** se va un 5 con pases 80 y recuperaciones 6. El candidato tiene pases 72 y recuperaciones 8. La explicación puede decir "pasa menos (72 contra 80) y recupera más (8 contra 6)", y nada más.
+
+Usada en: REE-001.
+
+### RN-046 Videos y marca del club (propuesta, 11/12/2026)
+
+- **Videos:** hasta 3 por jugador, solo links `https` de YouTube o Vimeo. No se aloja video. Los carga un perfil verificado (RN-049).
+- **Marca del club en el informe:** logo PNG o JPG de hasta 1 MB y un color principal. Sin marca, el informe usa la de StatsLine. El pie siempre dice "Generado con StatsLine".
+
+**Ejemplo:** `https://www.youtube.com/watch?v=abc` se acepta; `http://sitio.com/video.mp4` se rechaza; un logo de 2 MB se rechaza.
+
+Usada en: VID-001 y REP-001.
+
+### RN-047 Plantilla y formación (propuesta, 11/12/2026)
+
+- Un jugador no puede estar dos veces. Cada uno es `titular`, `suplente` o `reserva`.
+- La formación se escribe como líneas separadas por guiones. Tiene que sumar **10 jugadores de campo** (el arquero va aparte) y cada línea tiene al menos 1.
+- Un jugador fuera de la base se carga con nombre y posición y no tiene estadísticas.
+
+**Ejemplo:** 4-3-3 suma 10: válida. 3-4-1-2 suma 10: válida. 5-5-5 suma 15: se rechaza.
+
+Usada en: PLA-001.
+
+### RN-048 Necesidades del club (propuesta, 11/12/2026)
+
+Se marca una necesidad por posición cuando se da alguna de estas:
+
+- Hay menos jugadores **disponibles** (con contrato que no sea `vencido` ni `libre`, y sin lesión en curso) que los sugeridos: arquero 2, defensor 6, mediocampista 6, delantero 4 **(supuesto, se valida con usuarios)**.
+- Un titular tiene contrato `por_vencer` o `vencido`, o está lesionado.
+- Un titular está por debajo del promedio de su posición (RN-015) en más de la mitad de las métricas disponibles; con menos de 4 métricas no se evalúa.
+
+**Ejemplo:** tengo 4 mediocampistas, uno lesionado y otro con contrato vencido: 2 disponibles de 6 sugeridos, así que hay necesidad. Un titular con 5 métricas debajo del promedio en 3 se marca; con 2 de 5 no.
+
+Usada en: PLA-002.
+
+### RN-049 Perfil reclamado y representación (propuesta, 11/12/2026)
+
+- Solo existen perfiles que carga el propio jugador o su representante. StatsLine **no** crea perfiles públicos con datos de la API.
+- Un perfil queda `pendiente` hasta verificarse. Solo los verificados muestran la insignia, el video y la disponibilidad.
+- La disponibilidad vence a los 90 días: pasa a "Sin actualizar".
+- El representante solo administra a un jugador si este acepta, y el jugador puede revocarlo.
+- Menores de 18: sin contacto público y con autorización del tutor.
+- Quien elimina su perfil borra lo que cargó; las estadísticas de la fuente siguen.
+
+**Ejemplo:** disponibilidad cargada el 01/09/2026: el 11/12/2026 pasaron 101 días, así que dice "Sin actualizar". Cargada el 01/11/2026 pasaron 40 días: sigue vigente.
+
+Usada en: VID-001, PER-001 y PER-002.
+
+---
+
 ## Pendientes
 
 - ~~**PO:** validar RN-037 **(propuesta)**: lectura de las barras de la comparación (CMP-004).~~ Confirmada por el equipo el 27/11/2026 (CMP-007).
@@ -643,6 +769,8 @@ Usada en: JUG-004, UI-010, CMP-007 y CMP-002.
 - ~~**PO:** validar RN-028, el mapeo de `Forward` en RN-019 y el cruce por palabras de RN-002 (paso 2b).~~ Cerradas como decisión del equipo, Cilento, 26/11/2026.
 - ~~**PO, antes del Demo Day:** el valor de mercado casi no cubre el ascenso (RN-002, cobertura medida). Decidir si la demo del presupuesto se apoya en la Liga Profesional.~~ Desde el 26/11/2026 el presupuesto no tiene tope (RN-003), así que la demo se apoya en la Liga Profesional, que es la que tiene valores.
 - ~~**Backend:** verificar la cobertura de transfermarkt-datasets en las ligas argentinas.~~ Medida el 28/10 en DAT-002 (ver RN-002).
+- **Equipo y PO (11/12/2026):** validar RN-039 a RN-049 **(propuestas)** antes de pasar sus specs a Ready. Quedan abiertos: el plazo de "por vencer" (6 meses), el umbral de baja de precio (10 %), el umbral de imágenes (80 %), las cantidades sugeridas por posición y el perfil mediático (sin fuente medible).
+- **Datos (11/12/2026):** medir la cobertura de contrato, lesiones, sanciones, fotos y escudos en las 6 ligas antes de implementar CON-001, LES-001, JUG-005 y JUG-006. Hacen falta las claves de Sportmonks y API-Football.
 - **Diseño:** ajustar el prototipo:
   - pasar a EUR;
   - sacar el Score, la distancia y los centros;

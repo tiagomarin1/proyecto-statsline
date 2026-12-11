@@ -135,10 +135,31 @@ El ajuste de los chips de filtros (más chicos, con área de toque de 24 px) es 
 |---|---|---|---|
 | BUS-007 | Score del jugador (0-100) | borrador | RN-010 y RN-011 |
 | BUS-008 | Múltiples perfiles de búsqueda | borrador | |
-| JUG-002 | Buscar jugadores similares a uno dado | borrador | RN-013 |
+| JUG-002 | Jugadores similares en la ficha | borrador | RN-044 (reemplaza a RN-013); spec en specs/jugador/JUG-002.md |
 | SEG-002 | Compartir la lista de seguimiento | borrador | |
 | AUT-004 | Ingresar con Google u otras redes | borrador | |
 | BUS-009 | Montos en pesos argentinos | borrador | RN-004 |
+
+## R2 — nuevas funciones propuestas (11/12/2026)
+
+Salen de la charla del equipo con el PO del 11/12/2026. Todas están en `borrador` y **ninguna cumple todavía `DEFINITION_OF_READY.md`**: sus reglas son propuestas (RN-039 a RN-049), el modelo canónico no se tocó y varias dependen de medir la cobertura de datos.
+
+| ID | Feature | Estado | Nota |
+|---|---|---|---|
+| CON-001 | Contrato y fin de contrato del jugador | borrador | RN-039; fuente a medir |
+| CON-002 | Filtrar por situación contractual (con contrato, por vencer, vencido, libre) | borrador | RN-039 |
+| ALE-001 | Alertas de la lista de seguimiento (baja de precio, libre, lesión, cambio de club) | borrador | RN-040 |
+| LES-001 | Historial de lesiones | borrador | RN-041; puede cubrir solo la Liga Profesional |
+| VID-001 | Video de highlights del jugador (link a YouTube o Vimeo) | borrador | RN-046; depende de PER-001 |
+| JUG-005 | Perfil disciplinario (tarjetas y sanciones) | borrador | RN-042; sin perfil mediático |
+| JUG-006 | Foto del jugador y escudo del equipo | borrador | RN-043; condicionada a medir cobertura |
+| JUG-002 | Jugadores similares en la ficha | borrador | RN-044 |
+| REE-001 | Búsqueda de reemplazo con IA | borrador | RN-045; requiere ADR del proveedor de IA |
+| REP-001 | Informe PDF de scouting con la marca del club | borrador | RN-046 |
+| PLA-001 | Plantilla del club: plantel y formación | borrador | RN-047 |
+| PLA-002 | Rendimiento del plantel y necesidades | borrador | RN-048 |
+| PER-001 | Perfil reclamado del jugador | borrador | RN-049; solo perfiles que carga el propio jugador |
+| PER-002 | Perfil del representante | borrador | RN-049 |
 
 ## R3 e ideas futuras (sin ID)
 

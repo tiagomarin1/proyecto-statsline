@@ -67,3 +67,15 @@ Convenciones:
 | Fichaje | — | Incorporación concretada de un jugador. **La plataforma no gestiona fichajes**, solo apoya la decisión | contratación, pase | — |
 | Score | `score` | Puntaje de 0 a 100. **Fuera del MVP v1** (R2) | puntaje, rating (el rating es otra cosa) | — |
 | Rating | `rating` | Calificación promedio que publica API-Football por partido (`games.rating`) | score | campo |
+| Situación contractual | `situacion_contractual` | `con_contrato`, `por_vencer`, `vencido` o `libre` (RN-039, propuesta) | estado del contrato | campo calculado de `Jugador` |
+| Fin de contrato | `fin_contrato` | Fecha en que termina el contrato del jugador (CON-001, propuesta) | vencimiento | campo de `Jugador` |
+| Alerta | `alerta` | Aviso de un evento de un jugador de la lista de seguimiento (RN-040, propuesta) | notificación | `Alerta` |
+| Lesión | `lesion` | Período en que el jugador estuvo o está lesionado (RN-041, propuesta) | injury | `Lesion` |
+| Disciplina | `disciplina` | Amarillas, rojas y sanciones del jugador (RN-042, propuesta) | conducta | bloque de la respuesta |
+| Índice de similitud | `similitud` | Número de 0 a 100 entre dos jugadores de la misma posición (RN-044, propuesta). No es una probabilidad | porcentaje de parecido | campo calculado |
+| Reemplazo | `reemplazo` | Candidato sugerido para ocupar el lugar de un jugador (REE-001, propuesta) | sustituto | — |
+| Plantilla | `plantilla` | Plantel del club del usuario con su formación (PLA-001, propuesta). No es la lista de seguimiento | squad, equipo (para esto) | `Plantilla` |
+| Formación | `formacion` | Líneas de jugadores de campo, por ejemplo 4-3-3 (RN-047, propuesta) | esquema, táctica | `Formacion` |
+| Necesidad | `necesidad` | Posición o jugador de la plantilla que requiere atención (RN-048, propuesta) | falencia | campo calculado |
+| Perfil reclamado | `perfil_jugador` | Perfil que cargó el propio jugador o su representante, ya verificado (RN-049, propuesta) | perfil público automático | `PerfilJugador` |
+| Representante | `representante` | Persona que administra el perfil de uno o más jugadores con su aceptación (PER-002, propuesta) | agente | `Representante` |
