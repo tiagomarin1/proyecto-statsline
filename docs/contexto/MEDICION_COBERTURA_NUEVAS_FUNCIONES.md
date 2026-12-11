@@ -24,24 +24,41 @@ Jugadores activos de la Liga Profesional (`ARG1`, última temporada 2025): **954
 - **No distingue "libre"**: los jugadores sin club figuran sin equipo, pero eso mezcla retirados y libres de verdad (2.986 sin club en el archivo con temporada 2025 o posterior, de todo el mundo). `libre` (RN-039) necesita otra fuente o una regla de corte.
 - La licencia de las imágenes del dataset es la de Transfermarkt, no CC0: **hay que consultarla por escrito antes de mostrarlas** (ver 3).
 
-### Sportmonks [estructura]
+### Sportmonks, prueba de 14 días (plan Starter, 5 ligas argentinas) [medido]
 
-La clave de este entorno es de un plan gratuito: **no ve ninguna liga argentina** (las 6 devuelven "sin acceso"). Solo ve Superliga danesa y Premiership escocesa. Con la Superliga danesa (12 equipos, 327 jugadores) se midió qué campos trae:
+Medido el 11/12/2026 con la prueba de la cuenta de un integrante del equipo (termina el 25/12/2026 y después cobra EUR 29 por mes: cancelar antes si no se sigue). Plantel de la temporada 2026 de cada liga, una consulta por liga. Un jugador que figura en dos plantel se cuenta una vez. "Con foto" = la imagen no es la genérica (`placeholder.png`). "Con escudo" = el equipo trae imagen propia.
 
-| Dato | Resultado | Lectura |
+| Liga | Equipos | Jugadores | Con foto | Con fin de contrato | Con escudo |
+|---|---|---|---|---|---|
+| Liga Profesional | 31 | 900 | 649 (72 %) | 885 (98 %) | 30 de 31 (97 %) |
+| Primera Nacional | 36 | 1.024 | 354 (35 %) | 885 (86 %) | 36 de 36 (100 %) |
+| Primera B Metropolitana | 22 | 578 | 56 (10 %) | 547 (95 %) | 22 de 22 (100 %) |
+| Primera C | 28 | 533 | 28 (5 %) | 127 (24 %) | 22 de 28 (79 %) |
+| Torneo Federal A | 37 | 480 | 67 (14 %) | 436 (91 %) | 26 de 37 (70 %) |
+
+Lesiones (`sidelined`, por equipo de la temporada): registros con tipo, categoría, fecha de inicio, fecha de fin (a veces vacía) y partidos perdidos.
+
+| Liga | Equipos con al menos una lesión | Registros de lesión |
 |---|---|---|
-| Fin de contrato en el plantel (`end`) | 321 de 327 (98 %) | El campo existe y viene lleno en esa liga |
-| Foto del jugador | 327 de 327 | Existe |
-| Escudo del equipo | 12 de 12 | Existe |
-| Lesiones (`sidelined`) | tipo, fecha de inicio, fecha de fin y **partidos perdidos** | Coincide con lo que pidió el PO (LES-001) |
+| Liga Profesional | 22 de 31 | 38 |
+| Primera Nacional | 6 de 36 | 8 |
+| Primera B Metropolitana | 6 de 22 | 9 |
+| Primera C | 1 de 28 | 1 |
+| Torneo Federal A | 0 de 37 | 0 |
 
-**Esto no prueba nada para Argentina.** Falta medirlo en las 6 ligas argentinas con un plan que las incluya (ver 2). La ficha de Sportmonks ya muestra que en Primera C y D casi no hay datos de rendimiento.
+- **Primera D no está en el plan** (la prueba incluye 5 ligas): sin medir. El dataset de Transfermarkt tampoco la cubre.
+- **Contrato:** se acerca al 80 % de RN-043 en cuatro de cinco ligas (86 a 98 %), pero Primera C llega solo al 24 %.
+- **Fotos:** solo la Liga Profesional pasa cerca del 80 % (72 %, no llega). En el ascenso casi todas son la imagen genérica. Transfermarkt sigue siendo el que cubre fotos en la Liga Profesional (100 %).
+- **Escudos:** 97 a 100 % en tres ligas; Primera C (79 %) y Federal A (70 %) no llegan al 80 %.
+- **Lesiones:** poco volumen fuera de la Liga Profesional. Que no haya registros no prueba que no haya lesionados: puede ser que no los carguen. Para LES-001 conviene mostrar "Dato no disponible" y no "sin lesiones" (RN-008).
+- Los fines de contrato de Primera Nacional, B Metropolitana y Federal A **no son confiables solos**: 357 a 701 por liga figuran por vencer en 6 meses, algo que sugiere que muchos vencen todos el 31/12 por defecto. Hay que validarlo con una muestra a mano antes de usarlo en alertas.
+- Faltan sin medir: sanciones y tarjetas (no se consultó) y la calidad de los datos de rendimiento.
 
 ## 2. Lo que no se pudo medir y qué hace falta
 
 | Fuente | Qué falta medir | Qué se necesita |
 |---|---|---|
-| **Sportmonks** | Contrato, foto, escudo y lesiones en las 6 ligas argentinas | Prueba de 14 días con tarjeta o el plan Starter (EUR 29, 5 ligas): alguien del equipo carga la tarjeta |
+| **Sportmonks** | Sanciones y tarjetas; muestra a mano de fines de contrato; Primera D | Primera D no está en el plan de 5 ligas |
 | **API-Football** | Foto y escudo (documentados), lesiones y sanciones en las 6 ligas | La clave de la cuenta (no está en este entorno) |
 | **TheStatsAPI** | `contract_until` y `market_value` del plantel en ligas menores | Prueba de 7 días; antes, consultar sus términos (limitan guardar los datos) |
 | **Goalserve, BeSoccer, FootyStats, TheSportsDB** | Todo | Pruebas de cada una; la investigación del 14/11/2026 las ubica como poco probables |
@@ -50,7 +67,7 @@ La clave de este entorno es de un plan gratuito: **no ve ninguna liga argentina*
 ## 3. Qué dice esto para decidir (hallazgos, no decisiones)
 
 1. **Contrato, foto y representante están cubiertos hoy en la Liga Profesional** con una fuente que ya usamos (ADR-0004). En el ascenso no hay ninguna fuente confirmada: el umbral de 80 % de RN-043 **no se cumple en el ascenso** con lo que tenemos.
-2. **Lesiones:** la única fuente con los campos pedidos que pudimos ver es Sportmonks, pero no sabemos si los llena en Argentina.
+2. **Lesiones:** Sportmonks trae los campos pedidos, pero los llena casi solo en la Liga Profesional (38 registros); en el ascenso hay 18 en total.
 3. **Sanciones:** ninguna fuente medida las trae. Las tarjetas sí vienen en las estadísticas de temporada.
 4. **Representante:** el dataset trae el nombre del agente en el 70 % de la Liga Profesional. Sirve para sugerir a quién invitar a PER-002, **no para crear perfiles** (decisión del 11/12/2026). Mostrar el nombre del agente de un jugador es un dato personal de terceros: consulta de Ley 25.326 antes.
 5. **Licencias:** cada fuente nueva pide consulta por escrito y una ADR antes de implementarse. En particular, las imágenes de Transfermarkt y los términos "uso no comercial" de Sportmonks.
@@ -58,6 +75,6 @@ La clave de este entorno es de un plan gratuito: **no ve ninguna liga argentina*
 ## 4. Orden propuesto para seguir
 
 1. Pedir la clave de API-Football y medir lesiones, tarjetas y fotos en las 6 ligas (0 costo).
-2. Sacar la prueba de 14 días de Sportmonks y medir contrato, foto, escudo y lesiones en las 6 ligas, con los mismos 30 jugadores por liga que usa su ficha.
+2. (Hecho el 11/12/2026) Sportmonks medido en 5 ligas; falta validar a mano una muestra de contratos del ascenso.
 3. Con ambos resultados, armar la tabla final por liga y decidir fuente (ADR).
 4. Consultar licencias por escrito de la fuente elegida.
