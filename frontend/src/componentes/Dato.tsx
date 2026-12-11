@@ -1,4 +1,4 @@
-import { formatearNumero } from '../utilidades/formato';
+import { formatearConDecimales, formatearNumero } from '../utilidades/formato';
 
 /** null ≠ 0 (RN-008): si la liga no publica la métrica se dice, no se inventa un cero.
  *  `corto` es para las celdas de la tabla: se ve "N/D", y el texto completo queda para lectores
@@ -7,10 +7,13 @@ export default function Dato({
   valor,
   sufijo = '',
   corto = false,
+  decimales,
 }: {
   valor: number | null;
   sufijo?: string;
   corto?: boolean;
+  /** UI-017: cantidad fija de decimales ("2,0" en vez de "2"), para leer columnas parejas. */
+  decimales?: number;
 }) {
   if (valor === null) {
     return (
@@ -28,7 +31,7 @@ export default function Dato({
   }
   return (
     <span className="num">
-      {formatearNumero(valor)}
+      {decimales === undefined ? formatearNumero(valor) : formatearConDecimales(valor, decimales)}
       {sufijo}
     </span>
   );

@@ -667,3 +667,23 @@ describe('CMP-002: exportar PDF', () => {
     expect(exportar).toHaveFocus();
   });
 });
+
+describe('JUG-006: foto en la comparación', () => {
+  afterEach(() => compararMock.mockReset());
+
+  it('test_jug006_cada_jugador_muestra_su_foto_o_sus_iniciales', async () => {
+    const foto = 'https://media.api-sports.io/football/players/1881.png';
+    compararMock.mockResolvedValue({
+      ...RESPUESTA,
+      jugadores: [
+        { ...RESPUESTA.jugadores[0], foto_url: foto },
+        { ...RESPUESTA.jugadores[1], foto_url: null },
+      ],
+    });
+    const { container } = renderizarEn('/comparar?ids=1,2');
+    await screen.findByRole('heading', { name: 'Ana Gómez' });
+    const avatares = [...container.querySelectorAll('.cmp__head .avatar')];
+    expect(avatares[0].querySelector('img')).toHaveAttribute('src', foto);
+    expect(avatares[1].querySelector('img')).toBeNull();
+  });
+});

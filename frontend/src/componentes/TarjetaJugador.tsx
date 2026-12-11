@@ -120,7 +120,7 @@ export default function TarjetaJugador({
         <div className="pcard__m">
           <dt>Recup. por partido</dt>
           <dd>
-            <Dato valor={j.recuperaciones_por_partido} />
+            <Dato valor={j.recuperaciones_por_partido} decimales={1} />
           </dd>
         </div>
       </dl>

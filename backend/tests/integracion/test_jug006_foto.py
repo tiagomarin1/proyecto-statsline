@@ -91,3 +91,32 @@ def test_jug006_el_seguimiento_trae_la_foto(
 
     assert respuesta.status_code == 200
     assert respuesta.json()[0]["foto_url"] == FOTO
+
+
+def test_jug006_la_ficha_trae_la_foto(cliente_con_sesion: TestClient, session: Session):
+    jugador = _jugador(session, None, id_api_football=1881)
+
+    respuesta = cliente_con_sesion.get(f"/api/v1/jugadores/{jugador.id}")
+
+    assert respuesta.status_code == 200
+    assert respuesta.json()["foto_url"] == "https://media.api-sports.io/football/players/1881.png"
+
+
+def test_jug006_la_ficha_sin_foto_trae_null(cliente_con_sesion: TestClient, session: Session):
+    jugador = _solo_de_sportmonks(session)
+
+    respuesta = cliente_con_sesion.get(f"/api/v1/jugadores/{jugador.id}")
+
+    assert respuesta.json()["foto_url"] is None
+
+
+def test_jug006_la_comparacion_trae_la_foto(cliente_con_sesion: TestClient, session: Session):
+    con_foto = _jugador(session, FOTO)
+    sin_foto = _solo_de_sportmonks(session)
+
+    respuesta = cliente_con_sesion.post(
+        "/api/v1/comparaciones", json={"jugador_ids": [con_foto.id, sin_foto.id]}
+    )
+
+    assert respuesta.status_code == 200
+    assert [j["foto_url"] for j in respuesta.json()["jugadores"]] == [FOTO, None]
