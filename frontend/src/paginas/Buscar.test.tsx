@@ -752,14 +752,22 @@ describe('UI-007: guía en Buscar', () => {
   });
   afterEach(() => buscarMock.mockReset());
 
-  it('muestra el progreso: paso 1 sin selección y paso 2 con dos jugadores', async () => {
-    renderizar(resultados());
+  it('test_ui_016_en_los_filtros_el_paso_actual_es_buscar', async () => {
+    renderizar('/buscar?posicion=defensor');
+    const nav = await screen.findByRole('navigation', { name: 'Progreso' });
+    expect(within(nav).getByText('Buscar').closest('li')).toHaveAttribute('aria-current', 'step');
+  });
+
+  it('test_ui_016_en_los_resultados_el_paso_actual_es_elegir', async () => {
+    renderizar(resultados('posicion=defensor'));
     await screen.findByText('Jugador 1');
     const nav = screen.getByRole('navigation', { name: 'Progreso' });
-    expect(within(nav).getByText('Buscar').closest('li')).toHaveAttribute('aria-current', 'step');
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Comparar a Jugador 1' }));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Comparar a Jugador 2' }));
     expect(within(nav).getByText('Elegir').closest('li')).toHaveAttribute('aria-current', 'step');
+    // "Buscar" ya está hecho: vuelve a la pantalla de filtros con los filtros cargados
+    expect(within(nav).getByRole('link', { name: /Buscar/ })).toHaveAttribute(
+      'href',
+      '/buscar?posicion=defensor',
+    );
   });
 
   it('guarda la búsqueda, con los resultados pedidos, para "Volver a resultados"', async () => {
@@ -825,7 +833,8 @@ describe('BUS-011: destacados arriba de los candidatos (RN-050)', () => {
     const seccion = await screen.findByRole('region', { name: 'Destacados' });
     expect(within(seccion).getByText('Jugador 7')).toBeInTheDocument();
     expect(within(seccion).getByText('Jugador 8')).toBeInTheDocument();
-    expect(within(seccion).getAllByText('Destacado')).toHaveLength(2);
+    expect(within(seccion).getByText('#1 en rating')).toBeInTheDocument();
+    expect(within(seccion).getByText('#2 en rating')).toBeInTheDocument();
     const consulta = destacadosMock.mock.lastCall![0];
     expect(consulta.get('liga_id')).toBe('2');
     expect(consulta.get('posicion')).toBe('defensor');

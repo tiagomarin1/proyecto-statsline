@@ -108,6 +108,7 @@ INF-001 → DAT-001 → DAT-002 → AUT-001 → AUT-002 → BUS-001..004 → BUS
 | UI-011 | Hero más grande, animación de entrada y "Cómo funciona" animado | en testing | P1 | — (nueva) | — | specs/interfaz/UI-011.md |
 | UI-014 | Home: "Por qué StatsLine" con mini demos y "Cómo funciona" como demo guiada | en testing | P1 | — (nueva) | — | specs/interfaz/UI-014.md |
 | UI-015 | Lista de opciones propia en los desplegables (bordes redondeados) | en testing | P1 | — (nueva) | — | specs/interfaz/UI-015.md |
+| UI-016 | Pulido de Buscar: paso actual, tarjetas alineadas, motivo de cada destacado | en testing | P1 | — (nueva) | — | specs/interfaz/UI-016.md |
 | CMP-007 | Comparación en filas apiladas y resumen final | en testing | P1 | — (nueva) | — | specs/comparacion/CMP-007.md |
 | CMP-002 | Exportar la comparación en PDF (pasa de R2 al MVP) | en testing | P1 | — | — | specs/comparacion/CMP-002.md |
 

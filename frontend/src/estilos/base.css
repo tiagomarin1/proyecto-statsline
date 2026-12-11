@@ -723,27 +723,40 @@ select.input::-ms-expand { display: none; }
 .results__bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
 .results__bar h2 { font-size: 21px; }
 
-/* BUS-011: destacados arriba de los candidatos (RN-050) */
+/* BUS-011: destacados arriba de los candidatos (RN-050). UI-016: más compactos, para que en
+   escritorio se vea el comienzo de "Candidatos" sin bajar. */
 .destacados {
   display: grid;
-  gap: 14px;
-  margin-bottom: 28px;
-  padding: 18px;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 12px 14px 14px;
   border: 1px solid var(--accent);
   border-radius: var(--r-lg);
   background: linear-gradient(180deg, var(--accent-soft), transparent 70%);
 }
-.destacados__cab h2 { font-size: 21px; }
-.destacados__cab p { margin-top: 4px; font-size: 14px; color: var(--fg-muted); }
+.destacados__cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.destacados__cab h2 { font-size: 19px; }
+.destacados__cab p { font-size: 13px; color: var(--fg-muted); }
+.destacados .pcard__cab { padding-top: 12px; padding-bottom: 10px; }
+/* UI-016: por qué es destacado ("#1 en rating", "Más minutos") */
+.pcard__etiquetas { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
 .chip--destacado {
-  justify-self: start;
-  margin-bottom: 4px;
   background: var(--accent-soft);
   color: var(--accent);
   border-color: transparent;
   font-weight: 600;
 }
 .pcard--destacado { border-color: var(--accent); }
+
+/* UI-016: las tarjetas de una misma fila comparten filas (subgrid), así la cabecera, el valor y
+   el rating, las métricas y el pie quedan alineados aunque un nombre ocupe dos líneas. */
+@supports (grid-template-rows: subgrid) {
+  .pgrid > .pcard {
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+}
 .results__meta { color: var(--fg-muted); font-size: 14px; margin-top: 4px; }
 .results__sort { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--fg-muted); }
 .results__sort select { min-height: 40px; padding: 8px 34px 8px 10px; background-position: right 12px center; }

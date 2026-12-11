@@ -13,8 +13,9 @@ interface Props {
   /** Si se pasa, la tarjeta muestra la casilla para elegirlo en la comparación (CMP-001). */
   seleccionado?: boolean;
   onAlternarSeleccion?: (jugador: JugadorResumen) => void;
-  /** BUS-011: la tarjeta va en la sección "Destacados" y lleva la etiqueta (RN-050). */
-  destacado?: boolean;
+  /** BUS-011 y UI-016: si se pasan, la tarjeta es un destacado y muestra por qué ("#1 en
+   *  rating", "Más minutos"). */
+  etiquetas?: string[];
 }
 
 /** Una métrica en porcentaje: el número y una barra que lo muestra (de 0 a 100 %). Sin dato, la
@@ -40,9 +41,9 @@ export default function TarjetaJugador({
   onAlternarSeguimiento,
   seleccionado,
   onAlternarSeleccion,
-  destacado = false,
+  etiquetas,
 }: Props) {
-  const clases = ['card', 'pcard', seleccionado && 'is-sel', destacado && 'pcard--destacado'];
+  const clases = ['card', 'pcard', seleccionado && 'is-sel', etiquetas && 'pcard--destacado'];
   return (
     <article className={clases.filter(Boolean).join(' ')}>
       <header className="pcard__cab">
@@ -52,7 +53,15 @@ export default function TarjetaJugador({
           fotoUrl={j.foto_url}
         />
         <div className="pcard__quien">
-          {destacado && <span className="chip chip--destacado">Destacado</span>}
+          {etiquetas && (
+            <div className="pcard__etiquetas">
+              {etiquetas.map((e) => (
+                <span key={e} className="chip chip--destacado">
+                  {e}
+                </span>
+              ))}
+            </div>
+          )}
           <h3 className="pcard__nombre">{j.nombre_completo}</h3>
           <p className="pcard__sub">
             {j.posicion ? POSICIONES[j.posicion] : 'Posición no disponible'} ·{' '}
@@ -109,7 +118,7 @@ export default function TarjetaJugador({
         <MetricaPct etiqueta="% pases" valor={j.pases_precision_pct} />
         <MetricaPct etiqueta="% duelos" valor={j.duelos_ganados_pct} />
         <div className="pcard__m">
-          <dt>Recuperaciones</dt>
+          <dt>Recup. por partido</dt>
           <dd>
             <Dato valor={j.recuperaciones_por_partido} />
           </dd>
