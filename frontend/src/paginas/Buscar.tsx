@@ -369,7 +369,7 @@ export default function Buscar() {
 
             <div className="results__bar">
               <div>
-                <h2>Candidatos</h2>
+                <h2 id="titulo-candidatos">Candidatos</h2>
                 {respuesta && <p className="results__meta num">{respuesta.total} resultados</p>}
               </div>
               <label className="results__sort">
@@ -450,7 +450,8 @@ export default function Buscar() {
                   <>
                     {/* Mientras llegan los resultados nuevos se siguen viendo los anteriores, atenuados */}
                     <div className={`cuerpo${cargando ? ' is-cargando' : ''}`} aria-busy={cargando}>
-                      <div className="pgrid">
+                      {/* UI-016: región propia, separada de los destacados */}
+                      <div className="pgrid" role="region" aria-labelledby="titulo-candidatos">
                         {candidatos.map((j) => (
                           <TarjetaJugador
                             key={j.id}

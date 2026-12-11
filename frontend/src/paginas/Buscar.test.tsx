@@ -852,6 +852,16 @@ describe('BUS-011: destacados arriba de los candidatos (RN-050)', () => {
     expect(screen.getByText('30 resultados')).toBeInTheDocument();
   });
 
+  it('test_ui_016_los_candidatos_son_una_region_aparte_de_los_destacados', async () => {
+    buscarMock.mockResolvedValue(respuesta([jugador(1), jugador(2)]));
+    destacadosMock.mockResolvedValue([jugador(7)]);
+    renderizar(resultados('liga_id=2'));
+
+    const candidatos = await screen.findByRole('region', { name: 'Candidatos' });
+    expect(within(candidatos).getByText('Jugador 1')).toBeInTheDocument();
+    expect(within(candidatos).queryByText('Jugador 7')).toBeNull();
+  });
+
   it('test_bus_011_sin_liga_no_se_piden_ni_se_muestran', async () => {
     buscarMock.mockResolvedValue(respuesta([jugador(1)]));
     renderizar(resultados('posicion=defensor'));
