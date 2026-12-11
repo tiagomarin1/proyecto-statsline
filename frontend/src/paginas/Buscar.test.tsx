@@ -862,13 +862,43 @@ describe('BUS-011: destacados arriba de los candidatos (RN-050)', () => {
     expect(within(candidatos).queryByText('Jugador 7')).toBeNull();
   });
 
-  it('test_bus_011_sin_liga_no_se_piden_ni_se_muestran', async () => {
+  it('test_bus_011_sin_liga_muestra_el_mejor_de_cada_liga', async () => {
+    ligasMock.mockResolvedValue(LIGAS);
     buscarMock.mockResolvedValue(respuesta([jugador(1)]));
+    const enLiga = (id: number, liga: Liga) => ({
+      ...jugador(id),
+      liga: { id: liga.id, nombre: liga.nombre, cobertura: liga.cobertura },
+    });
+    destacadosMock.mockImplementation(async (consulta) =>
+      consulta.get('liga_id') === '1' ? [enLiga(7, LIGAS[0])] : [enLiga(8, LIGAS[1])],
+    );
     renderizar(resultados('posicion=defensor'));
 
-    await screen.findByText('Jugador 1');
-    expect(destacadosMock).not.toHaveBeenCalled();
-    expect(screen.queryByRole('region', { name: 'Destacados' })).toBeNull();
+    const seccion = await screen.findByRole('region', { name: 'Destacados' });
+    expect(within(seccion).getByText('Jugador 7')).toBeInTheDocument();
+    expect(within(seccion).getByText('Mejor rating · Liga Profesional')).toBeInTheDocument();
+    expect(within(seccion).getByText('Mejor rating · Primera Nacional')).toBeInTheDocument();
+    // Un pedido por liga: nunca se ordena por rating mezclando ligas (RN-029)
+    const ligasPedidas = destacadosMock.mock.calls.map(([c]) => c.get('liga_id'));
+    expect(ligasPedidas.sort()).toEqual(['1', '2']);
+    for (const [c] of destacadosMock.mock.calls) {
+      expect(c.get('posicion')).toBe('defensor');
+      expect(c.get('tamano')).toBe('1');
+    }
+    ligasMock.mockResolvedValue([]);
+  });
+
+  it('test_bus_011_sin_liga_una_liga_sin_destacado_no_aparece', async () => {
+    ligasMock.mockResolvedValue(LIGAS);
+    buscarMock.mockResolvedValue(respuesta([jugador(1)]));
+    destacadosMock.mockImplementation(async (consulta) =>
+      consulta.get('liga_id') === '1' ? [jugador(7)] : [],
+    );
+    renderizar(resultados());
+
+    const seccion = await screen.findByRole('region', { name: 'Destacados' });
+    expect(within(seccion).getAllByRole('article')).toHaveLength(1);
+    ligasMock.mockResolvedValue([]);
   });
 
   it('test_bus_011_sin_destacados_no_hay_seccion', async () => {

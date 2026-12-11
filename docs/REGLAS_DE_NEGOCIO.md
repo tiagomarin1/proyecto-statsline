@@ -635,10 +635,13 @@ Usada en: JUG-004, UI-010, CMP-007 y CMP-002.
 
 - Son **hasta 3** jugadores de la búsqueda actual (con todos sus filtros), ordenados por **rating** de mayor a menor.
 - Solo cuentan los que tienen **rating** y **al menos 900 minutos** en la temporada vigente (unos 10 partidos completos), para que no quede arriba alguien con uno o dos buenos partidos. Si el usuario filtró por más minutos, vale su filtro.
-- Solo con **una liga elegida** (RN-029). Con "Todas", no hay destacados.
+- **Con una liga elegida:** los 3 de mayor rating de esa liga.
+- **Sin liga elegida** (pedido del PO, 11/12/2026): el rating de ligas con fuentes distintas no se ordena junto (RN-029), así que se muestra **el mejor de cada liga**, en el orden de las ligas del selector, hasta 3. Una liga sin nadie con rating y 900 minutos no aporta destacado.
 - Empate de rating: como en RN-021, por `jugador.nombre`.
 
 **Ejemplo:** Defensores de Primera Nacional de 20 a 25 años: A rating 7,10 con 400 minutos, B 6,88 con 3.237, C 6,67 con 3.150, D 6,48 con 3.222, E sin rating con 2.000. Destacados: B, C y D. A queda afuera por minutos y E por no tener rating.
+
+**Ejemplo sin liga:** sin filtros, el mejor de la Liga Profesional (rating 7,40), el de Primera Nacional (6,92) y el de Primera B Metropolitana no existe (no publica rating), así que el tercero es el de Torneo Federal A (7,05). Cada uno se elige dentro de su liga; no se comparan entre sí.
 
 Usada en: BUS-011.
 

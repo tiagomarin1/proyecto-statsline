@@ -4,6 +4,7 @@ Se agrega una línea cada vez que una feature pasa a `hecho`, en el mismo commit
 
 ## 2026-12-11 (foto en la ficha y detalles de diseño)
 - JUG-006 (en testing): la ficha (`GET /jugadores/{id}`) y la comparación (`POST /comparaciones`) también devuelven `foto_url` y muestran la foto del jugador, con las iniciales si no hay o no carga.
+- BUS-011 (en testing): sin liga elegida (o sin ningún filtro) también hay destacados: el mejor rating de cada liga, en el orden del selector, hasta 3, con la etiqueta "Mejor rating · <liga>". Un pedido por liga, así nunca se ordena por rating mezclando fuentes (RN-029, RN-050).
 - UI-017 (en testing): "Ordenar por" va en una línea; los botones dorados al pasar el mouse se aclaran en vez de pasar a gris oscuro; las recuperaciones por partido de la tarjeta van siempre con un decimal ("2,0"). Solo frontend.
 
 ## 2026-12-11 (pulido de Buscar)

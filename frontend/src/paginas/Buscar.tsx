@@ -30,8 +30,11 @@ import {
   TAMANO_TARJETAS,
 } from '../utilidades/filtros';
 import {
+  CANTIDAD_DESTACADOS,
   consultaDestacados,
+  consultasPorLiga,
   etiquetasDestacados,
+  etiquetasPorLiga,
   MINUTOS_MIN_DESTACADO,
 } from '../utilidades/destacados';
 import { POSICIONES } from '../utilidades/formato';
@@ -159,21 +162,26 @@ export default function Buscar() {
     };
   }, [params, viendo]);
 
-  // BUS-011: solo en la página 1 y con una liga elegida (RN-029). Si falla, no hay sección:
-  // los candidatos se ven igual.
+  // BUS-011: solo en la página 1. Con una liga, los 3 de mayor rating; sin liga, el mejor de cada
+  // liga, porque el rating de fuentes distintas no se ordena junto (RN-029, RN-050). Si falla, no
+  // hay sección: los candidatos se ven igual.
+  const conLiga = Boolean(params.get('liga_id'));
   useEffect(() => {
     setDestacados([]);
     const primeraPagina = (params.get('pagina') ?? '1') === '1';
-    const consulta = viendo && primeraPagina ? consultaDestacados(params) : null;
-    if (!consulta) return;
+    if (!viendo || !primeraPagina) return;
+    const consulta = consultaDestacados(params);
+    const pedido = consulta
+      ? buscarDestacados(consulta)
+      : Promise.all(
+          consultasPorLiga(params, ligas).map((c) => buscarDestacados(c).catch(() => [])),
+        ).then((porLiga) => porLiga.flat().slice(0, CANTIDAD_DESTACADOS));
     let vigente = true;
-    buscarDestacados(consulta)
-      .then((d) => vigente && setDestacados(d))
-      .catch(() => vigente && setDestacados([]));
+    pedido.then((d) => vigente && setDestacados(d)).catch(() => vigente && setDestacados([]));
     return () => {
       vigente = false;
     };
-  }, [params, viendo]);
+  }, [params, viendo, ligas]);
 
   /** Aplica los filtros que llegan y conserva el orden si sigue disponible (RN-029); siempre
    *  vuelve a la página 1. */
@@ -291,7 +299,7 @@ export default function Buscar() {
   // BUS-011: un destacado no se repite en los candidatos (los destacados solo están en la página 1)
   const idsDestacados = new Set(destacados.map((d) => d.id));
   const candidatos = respuesta?.resultados.filter((j) => !idsDestacados.has(j.id)) ?? [];
-  const etiquetas = etiquetasDestacados(destacados);
+  const etiquetas = conLiga ? etiquetasDestacados(destacados) : etiquetasPorLiga(destacados);
   const filtrosDeLaBusqueda = new URLSearchParams(params);
   filtrosDeLaBusqueda.delete('ver');
   filtrosDeLaBusqueda.delete('pagina');
@@ -347,8 +355,8 @@ export default function Buscar() {
                 <div className="destacados__cab">
                   <h2 id="titulo-destacados">Destacados</h2>
                   <p>
-                    Mejor rating de tu búsqueda, con al menos {MINUTOS_MIN_DESTACADO} minutos
-                    jugados.
+                    {conLiga ? 'Mejor rating de tu búsqueda' : 'El mejor rating de cada liga'}, con
+                    al menos {MINUTOS_MIN_DESTACADO} minutos jugados.
                   </p>
                 </div>
                 <div className="pgrid">

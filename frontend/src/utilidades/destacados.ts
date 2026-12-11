@@ -1,4 +1,4 @@
-import type { JugadorResumen } from '../tipos/api';
+import type { JugadorResumen, Liga } from '../tipos/api';
 
 /** RN-050: cuántos destacados se muestran y desde cuántos minutos cuenta el rating. */
 export const CANTIDAD_DESTACADOS = 3;
@@ -16,6 +16,23 @@ export function consultaDestacados(params: URLSearchParams): URLSearchParams | n
   consulta.set('pagina', '1');
   consulta.set('tamano', String(CANTIDAD_DESTACADOS));
   return consulta;
+}
+
+/** RN-050 sin liga elegida: un pedido por liga, cada uno con su mejor jugador (tamaño 1). El
+ *  rating nunca se ordena mezclando ligas de fuentes distintas (RN-029). */
+export function consultasPorLiga(params: URLSearchParams, ligas: Liga[]): URLSearchParams[] {
+  return ligas.map((liga) => {
+    const conLiga = new URLSearchParams(params);
+    conLiga.set('liga_id', String(liga.id));
+    const consulta = consultaDestacados(conLiga)!;
+    consulta.set('tamano', '1');
+    return consulta;
+  });
+}
+
+/** UI-016 sin liga: cada destacado es el mejor de su liga. */
+export function etiquetasPorLiga(destacados: JugadorResumen[]): Map<number, string[]> {
+  return new Map(destacados.map((j) => [j.id, [`Mejor rating · ${j.liga.nombre}`]]));
 }
 
 /** El único destacado con el valor más alto de una métrica; con empate o sin datos, ninguno. */

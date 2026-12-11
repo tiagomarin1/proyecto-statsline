@@ -1,5 +1,10 @@
-import type { JugadorResumen } from '../tipos/api';
-import { consultaDestacados, etiquetasDestacados, filtrarDestacados } from './destacados';
+import type { JugadorResumen, Liga } from '../tipos/api';
+import {
+  consultaDestacados,
+  consultasPorLiga,
+  etiquetasDestacados,
+  filtrarDestacados,
+} from './destacados';
 
 describe('BUS-011 consultaDestacados (RN-050)', () => {
   it('test_bus_011_sin_liga_no_hay_destacados', () => {
@@ -66,5 +71,23 @@ describe('UI-016 etiquetasDestacados', () => {
 
   it('test_ui_016_con_un_solo_destacado_solo_va_el_puesto', () => {
     expect(etiquetasDestacados([d(1, 7, 2000, 80)]).get(1)).toEqual(['#1 en rating']);
+  });
+});
+
+describe('BUS-011 consultasPorLiga (RN-050 sin liga)', () => {
+  const ligas = [
+    { id: 1, nombre: 'Liga Profesional', cobertura: 'completa', temporada_actual: 2026 },
+    { id: 2, nombre: 'Primera Nacional', cobertura: 'completa', temporada_actual: 2026 },
+  ] as Liga[];
+
+  it('test_bus_011_un_pedido_por_liga_con_el_mejor_de_cada_una', () => {
+    const consultas = consultasPorLiga(new URLSearchParams('posicion=defensor&ver=1'), ligas);
+    expect(consultas.map((c) => c.get('liga_id'))).toEqual(['1', '2']);
+    for (const c of consultas) {
+      expect(c.get('posicion')).toBe('defensor');
+      expect(c.get('orden')).toBe('rating');
+      expect(c.get('minutos_min')).toBe('900');
+      expect(c.get('tamano')).toBe('1');
+    }
   });
 });
