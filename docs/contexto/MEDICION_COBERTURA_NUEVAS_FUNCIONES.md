@@ -120,6 +120,52 @@ Mismos datos de la prueba de 14 días (temporada 2026). Tarjetas con una muestra
 - Hay 26 tipos distintos. **Ligamento cruzado: 24 de 53** (más de 4 de cada 10); el resto son desgarros, fracturas, cirugías y "Unknown Injury" (3). Esto sugiere que solo se cargan lesiones largas o graves y que las lesiones cortas (golpes, sobrecargas) no aparecen.
 - No encontré un endpoint de lesiones por jugador: el `include=sidelined` solo existe sobre equipos.
 
+### Sportmonks: segunda pasada (contratos del ascenso, tarjetas con más muestra e historial de lesiones) [medido 11/12/2026]
+
+**1. ¿Las fechas de fin de contrato del ascenso son reales o por defecto?** Prueba pedida por el PO: si hay jugadores con contrato más allá de 2026, la fuente carga fechas distintas y los 31/12/2026 son más creíbles.
+
+| Liga | Equipos | Con al menos un contrato posterior a 2026 | Equipos con todos los contratos en 2026 | Equipos sin ninguna fecha | Jugadores con fecha y contrato posterior a 2026 |
+|---|---|---|---|---|---|
+| Liga Profesional | 30 | 30 (100 %) | 0 | 0 | 527 de 885 (60 %) |
+| Primera Nacional | 36 | 34 (94 %) | 2 | 0 | 183 de 885 (21 %) |
+| B Metropolitana | 22 | 17 (77 %) | 5 | 0 | 50 de 547 (9 %) |
+| Torneo Federal A | 37 | 20 (54 %) | 15 | 2 | 42 de 436 (10 %) |
+| Primera C | 28 | 5 (18 %) | 19 | 4 | 5 de 127 (4 %) |
+
+- **Primera Nacional y B Metropolitana:** en casi todos los equipos hay jugadores con contrato a 2027 o 2028, así que la fuente carga fechas distintas y los 31/12/2026 son **creíbles** (por ejemplo, ya en la Liga Profesional, donde cruzamos contra Transfermarkt, coinciden en el 88 %).
+- **Federal A:** la mitad de los equipos no tiene ningún contrato posterior a 2026; en esos hay que sospechar valores por defecto. **Primera C:** la mayoría de los equipos no tiene ninguna fecha distinta; **no usar**.
+- Sigue siendo una prueba indirecta: no confirma jugador por jugador. Una muestra a mano en 2 o 3 equipos de cada liga lo cerraría.
+
+**2. Tarjetas: cobertura con 100 jugadores al azar por liga** (margen de error de unos ±10 puntos).
+
+| Liga | Con alguna estadística de la temporada | Con minutos jugados | Con estadísticas completas (minutos y pases) | Con tarjeta registrada |
+|---|---|---|---|---|
+| Liga Profesional | 98 % | 93 % | 93 % | 68 % |
+| Primera Nacional | 93 % | 90 % | 89 % | 66 % |
+| Torneo Federal A | 78 % | 76 % | 76 % | 60 % |
+| B Metropolitana | 57 % | **1 %** | 0 % | 47 % |
+| Primera C | **9 %** | 0 % | 0 % | 4 % |
+
+La cobertura que importa para JUG-005 es "con alguna estadística de la temporada" (si falta, hay que mostrar "Dato no disponible", RN-008). La columna "con tarjeta registrada" es menor porque la fuente no carga el campo cuando el jugador no tiene tarjetas: faltarlo en un jugador con estadísticas significa 0, no dato faltante.
+
+**3. Historial de lesiones y sanciones: existe, con `sidelinedHistory`.** Corrijo lo dicho antes: el `include=sidelined` solo trae lo vigente, pero **`include=sidelinedHistory` en el endpoint de equipos trae todas las bajas de todos los jugadores del club, también las ya resueltas**, desde 2001 (consulta de los 154 equipos, una por equipo). Trae tipo (por ejemplo "Torn Muscle Bundle", "Cruciate Ligament Tear"), categoría (lesión o sanción), fecha de inicio, fecha de fin y partidos perdidos. **No trae pierna, lado ni gravedad** (no dice "rodilla derecha").
+
+Jugadores del plantel actual con al menos una lesión registrada en cualquier equipo cubierto:
+
+| Liga | Plantel | Con 1 o más lesiones | Con 2 o más | Con 1 o más sanciones | Equipos sin ningún registro |
+|---|---|---|---|---|---|
+| Liga Profesional | 900 | 567 (63 %) | 389 | 381 (42 %) | 0 de 31 |
+| Primera Nacional | 1.024 | 222 (22 %) | 100 | 126 (12 %) | 5 de 36 |
+| B Metropolitana | 578 | 25 (4 %) | 6 | 32 (6 %) | 5 de 22 |
+| Torneo Federal A | 480 | 32 (7 %) | 13 | 30 (6 %) | 20 de 37 |
+| Primera C | 533 | 7 (1 %) | 3 | 8 (2 %) | 26 de 28 |
+
+- Liga Profesional: 5.913 registros (3.877 lesiones y 2.034 sanciones), la mayoría de 2023 a 2026. Es un historial rico.
+- **Limitación:** son solo las bajas registradas **mientras el jugador estuvo en un club cubierto** por el plan (las seis ligas argentinas del plan, no los clubes del exterior ni Primera D). No hay verdad externa para saber cuánto falta: un jugador sin registros puede estar sano o simplemente sin cargar. En el ascenso (menos del 10 % de los jugadores con una lesión registrada) **no se puede afirmar que sea poco propenso a lesiones**.
+- **También resuelve las sanciones de JUG-005** en las mismas ligas, con el mismo nivel de cobertura (42 % de los jugadores de la Liga Profesional con alguna sanción registrada).
+
+**Otras fuentes para el historial:** TheStatsAPI documenta `GET /football/players/{id}/injuries-suspensions?current=false`, que devuelve todos los registros, también los pasados (campos: estado, motivo, fecha de inicio, retorno estimado). Hay que medir si los llena en Argentina (prueba de 7 días). TransferRoom ofrece historial de lesiones en 50 ligas, con 25 datos por jugador (incluye tipo, duración y recurrencia), pero sin precio publicado ni confirmación de Argentina. API-Football no sirve (no cubre lesiones en Argentina).
+
 ### API-Football, plan gratuito, temporada 2024 [medido 11/12/2026]
 
 El plan gratuito (100 pedidos por día, 10 por minuto) solo deja ver las temporadas 2022 a 2024: **se midió la temporada 2024, no la actual**. Para foto de jugador se miró la primera página de `/players` (20 jugadores) y dos planteles por liga (`/players/squads`). Es una muestra chica, no el total de cada liga.
