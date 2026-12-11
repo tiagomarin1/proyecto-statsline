@@ -161,6 +161,8 @@ Salen de la charla del equipo con el PO del 11/12/2026. Todas están en `borrado
 | PER-001 | Perfil reclamado del jugador | borrador | RN-049; solo perfiles que carga el propio jugador |
 | PER-002 | Perfil del representante | borrador | RN-049 |
 
+El seguimiento de estas funciones y de las tareas previas (datos, licencias, decisiones) está en los issues de GitHub, ordenados por hito: `R2 · 0 · Decisiones y datos` (issues 61 a 69), `R2 · 1 · Datos del jugador` (70 a 74), `R2 · 2 · Seguimiento y análisis` (75 a 77), `R2 · 3 · Gestión del club` (78 a 80) y `R2 · 4 · Comunidad y crecimiento` (81 a 87). El estado de cada feature se sigue actualizando acá.
+
 ## R3 e ideas futuras (sin ID)
 
 - **R3:**
