@@ -83,17 +83,35 @@ Misma regla de etiquetas. Solo Transfermarkt y Sportmonks tienen números medido
 | **Sanciones** | No | Sin consultar | Sin confirmar | Sin confirmar | No | Ninguna fuente medida |
 | **Representante** (PER-002) | 70 % en Liga Prof. [medido] | No | No | No | No | BDFA y Wikidata sin confirmar |
 
+### API-Football, plan gratuito, temporada 2024 [medido 11/12/2026]
+
+El plan gratuito (100 pedidos por día, 10 por minuto) solo deja ver las temporadas 2022 a 2024: **se midió la temporada 2024, no la actual**. Para foto de jugador se miró la primera página de `/players` (20 jugadores) y dos planteles por liga (`/players/squads`). Es una muestra chica, no el total de cada liga.
+
+| Liga | Escudos (equipos con logo) | Foto: URL presente (muestra) | Lesiones (`/injuries`) | Tarjetas y minutos cargados en la página de 20 jugadores | Duelos |
+|---|---|---|---|---|---|
+| Liga Profesional | 28 de 28 | 20 de 20 y 69 de 69 | **0 registros**; la propia API declara `injuries: false` | 17 de 20 | 17 de 20 |
+| Primera Nacional | 38 de 38 | 20 de 20 y 29 de 29 | 0 | 10 de 20 | 0 |
+| B Metropolitana | 23 de 23 | 20 de 20 y 61 de 61 | 0 | 9 de 20 | 0 |
+| Torneo Federal A | 38 de 38 | 20 de 20 y 56 de 56 | 0 | 16 de 20 | 0 |
+| Primera C | 25 de 25 | 20 de 20 y 19 de 19 | 0 | **0 de 20** | 0 |
+
+- **Escudos:** 100 % en las cinco ligas, la mejor cobertura de todas las fuentes medidas.
+- **Foto:** la URL viene en el 100 % de la muestra, pero **eso no prueba que la imagen sea una foto real**: no abrí las imágenes para ver si hay siluetas genéricas. Hay que revisar una muestra a ojo antes de contarla.
+- **Lesiones:** la API declara que no cubre lesiones en ninguna liga argentina y las consultas devolvieron 0 registros. **Para LES-001 no sirve.**
+- **Tarjetas:** solo la Liga Profesional trae también duelos (estadísticas completas). En el ascenso los campos de tarjetas vienen cargados solo para algunos jugadores y, como el valor 0 puede ser real o por defecto, **no se pueden dar por confiables**. En Primera C no hay estadísticas de jugador.
+- **Contrato:** `/players/squads` no trae fecha de fin de contrato.
+
 **Lo que se probó hoy y no sirvió:**
 - **TheSportsDB:** la clave de prueba pública (`123`) devuelve datos de demostración (equipos de Inglaterra) para cualquier liga, y la búsqueda por liga corta en 10 equipos. **No se puede medir la cobertura argentina sin un plan propio** (USD 9 por mes).
 - **OpenFoot:** no respondió desde este entorno (sin conexión).
-- **API-Football, TheStatsAPI, FootyStats (planes con ligas menores), Goalserve, BeSoccer:** necesitan clave, prueba o plan. No hay ninguna en este entorno.
+- **TheStatsAPI, FootyStats (planes con ligas menores), Goalserve, BeSoccer:** necesitan clave, prueba o plan. No hay ninguna en este entorno. (API-Football se midió después, ver arriba.)
 
 **Lectura (hallazgos, no decisiones):**
 1. Con lo medido, **Sportmonks es la única fuente con contrato en el ascenso** (cuatro de cinco ligas, con fechas a validar). Ninguna otra lo trae verificado.
 2. **Foto:** ninguna fuente medida llega al 80 % fuera de la Liga Profesional. Transfermarkt cubre la Liga Profesional al 100 %, con licencia pendiente.
-3. **Lesiones:** hay que medir API-Football (ya la tenemos contratada para rendimiento) antes de elegir Sportmonks para esta función.
+3. **Lesiones:** API-Football no las cubre en Argentina [medido]. Hoy solo Sportmonks las trae, con poco volumen en el ascenso.
 4. **Tarjetas:** API-Football las trae completas solo en la Liga Profesional. Para el ascenso faltan en las dos fuentes medidas.
-5. La comparación completa necesita tres claves: API-Football (ya del equipo), TheStatsAPI (prueba de 7 días) y TheSportsDB (USD 9).
+5. **Escudos:** API-Football los trae al 100 % en las cinco ligas y es la fuente que ya usamos. Faltan TheStatsAPI (prueba de 7 días) y TheSportsDB (USD 9) para cerrar la comparación.
 
 ## 2. Lo que no se pudo medir y qué hace falta
 
