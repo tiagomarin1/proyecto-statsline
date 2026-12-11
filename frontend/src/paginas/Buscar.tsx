@@ -29,7 +29,11 @@ import {
   sinOrdenNoDisponible,
   TAMANO_TARJETAS,
 } from '../utilidades/filtros';
-import { consultaDestacados, MINUTOS_MIN_DESTACADO } from '../utilidades/destacados';
+import {
+  consultaDestacados,
+  etiquetasDestacados,
+  MINUTOS_MIN_DESTACADO,
+} from '../utilidades/destacados';
 import { POSICIONES } from '../utilidades/formato';
 import { guardarUltimaBusqueda } from '../utilidades/persistencia';
 import { MAX_COMPARAR, useSeleccion } from '../utilidades/seleccion';
@@ -287,6 +291,10 @@ export default function Buscar() {
   // BUS-011: un destacado no se repite en los candidatos (los destacados solo están en la página 1)
   const idsDestacados = new Set(destacados.map((d) => d.id));
   const candidatos = respuesta?.resultados.filter((j) => !idsDestacados.has(j.id)) ?? [];
+  const etiquetas = etiquetasDestacados(destacados);
+  const filtrosDeLaBusqueda = new URLSearchParams(params);
+  filtrosDeLaBusqueda.delete('ver');
+  filtrosDeLaBusqueda.delete('pagina');
 
   const filtrosSinPaginado = new URLSearchParams(params);
   filtrosSinPaginado.delete('pagina');
@@ -305,7 +313,8 @@ export default function Buscar() {
         </div>
       </div>
 
-      <ProgresoFlujo paso={seleccion.length >= 2 ? 2 : 1} />
+      {/* UI-016: en los resultados el paso actual es Elegir; Buscar vuelve a los filtros */}
+      <ProgresoFlujo paso={viendo ? 2 : 1} volverA={`/buscar?${filtrosDeLaBusqueda}`} />
 
       {!viendo ? (
         <BarraFiltros
@@ -351,7 +360,7 @@ export default function Buscar() {
                       onAlternarSeguimiento={alternar}
                       seleccionado={seleccion.some((s) => s.id === j.id)}
                       onAlternarSeleccion={alternarSeleccion}
-                      destacado
+                      etiquetas={etiquetas.get(j.id)}
                     />
                   ))}
                 </div>
@@ -360,7 +369,7 @@ export default function Buscar() {
 
             <div className="results__bar">
               <div>
-                <h2>Candidatos</h2>
+                <h2 id="titulo-candidatos">Candidatos</h2>
                 {respuesta && <p className="results__meta num">{respuesta.total} resultados</p>}
               </div>
               <label className="results__sort">
@@ -441,7 +450,8 @@ export default function Buscar() {
                   <>
                     {/* Mientras llegan los resultados nuevos se siguen viendo los anteriores, atenuados */}
                     <div className={`cuerpo${cargando ? ' is-cargando' : ''}`} aria-busy={cargando}>
-                      <div className="pgrid">
+                      {/* UI-016: región propia, separada de los destacados */}
+                      <div className="pgrid" role="region" aria-labelledby="titulo-candidatos">
                         {candidatos.map((j) => (
                           <TarjetaJugador
                             key={j.id}

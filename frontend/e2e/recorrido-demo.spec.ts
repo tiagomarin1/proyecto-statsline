@@ -11,6 +11,7 @@ const COMO_LEVANTAR = 'Levantá la app y cargá el seed como dice docs/SETUP.md 
 const ARIAS = 'Santiago Arias Naranjo';
 const ROJO = 'Faustino Marcos Alberto Rojo';
 const MAGALLAN = 'Lisandro Magallán';
+const OTAMENDI = 'Nicolás Hernán Gonzalo Otamendi';
 
 // Avisos de RN-026 (con el nombre completo)
 const avisoGuardado = (nombre: string) => `${nombre} quedó guardado en la lista de seguimiento.`;
@@ -129,11 +130,20 @@ test('inf002 recorrido de la demo: ingresar, filtrar, ficha, comparar y seguimie
       await expect(tarjeta).toContainText('Defensor');
       await expect(tarjeta).toContainText('Liga Profesional');
     }
+    // BUS-011 y UI-016: arriba, los 3 de mayor rating con 900 minutos o más (RN-050). En el
+    // seed: Otamendi 7,31, Rojo 7,00 y Mammana 6,93
+    const destacados = page.getByRole('region', { name: 'Destacados' }).getByRole('article');
+    await expect(destacados).toHaveCount(3);
+    await expect(destacados.first()).toContainText(OTAMENDI);
+    await expect(destacados.first()).toContainText('#1 en rating');
+    // Los demás son los candidatos: un destacado no se repite (6 tarjetas en total)
+    const candidatos = page.getByRole('region', { name: 'Candidatos' }).getByRole('article');
+    await expect(candidatos).toHaveCount(3);
     // RN-021: por defecto, de más a menos minutos
-    await expect(tarjetas.first()).toContainText(MAGALLAN);
+    await expect(candidatos.first()).toContainText(MAGALLAN);
     // RN-008: el valor que falta se dice, no es un 0
-    await expect(tarjetas.first()).toContainText('Dato no disponible');
-    await expect(tarjetas.first()).not.toContainText('EUR');
+    await expect(candidatos.first()).toContainText('Dato no disponible');
+    await expect(candidatos.first()).not.toContainText('EUR');
   });
 
   await test.step('Ficha (JUG-001)', async () => {

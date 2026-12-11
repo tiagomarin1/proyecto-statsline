@@ -89,7 +89,7 @@ describe('UI-010: tarjeta de jugador', () => {
       'Minutos',
       '% pases',
       '% duelos',
-      'Recuperaciones',
+      'Recup. por partido',
     ]) {
       expect(screen.getByText(etiqueta)).toBeInTheDocument();
     }
@@ -188,14 +188,18 @@ describe('JUG-006: foto del jugador', () => {
   });
 });
 
-describe('BUS-011: etiqueta de destacado', () => {
-  it('test_bus_011_la_tarjeta_destacada_lleva_la_etiqueta', () => {
-    ver(JUGADOR, { destacado: true });
-    expect(screen.getByText('Destacado')).toBeInTheDocument();
+describe('UI-016: etiquetas del destacado', () => {
+  it('test_ui_016_la_tarjeta_destacada_muestra_sus_etiquetas', () => {
+    const { container } = ver(JUGADOR, { etiquetas: ['#1 en rating', 'Más minutos'] });
+    expect(screen.getByText('#1 en rating')).toBeInTheDocument();
+    expect(screen.getByText('Más minutos')).toBeInTheDocument();
+    expect(screen.queryByText('Destacado')).toBeNull();
+    expect(container.querySelector('.pcard--destacado')).not.toBeNull();
   });
 
-  it('test_bus_011_una_tarjeta_comun_no_la_lleva', () => {
-    ver();
-    expect(screen.queryByText('Destacado')).toBeNull();
+  it('test_ui_016_una_tarjeta_comun_no_lleva_etiquetas', () => {
+    const { container } = ver();
+    expect(screen.queryByText(/en rating/)).toBeNull();
+    expect(container.querySelector('.pcard--destacado')).toBeNull();
   });
 });

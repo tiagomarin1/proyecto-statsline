@@ -2,6 +2,9 @@
 
 Se agrega una línea cada vez que una feature pasa a `hecho`, en el mismo commit.
 
+## 2026-12-11 (pulido de Buscar)
+- UI-016 (en testing): en los resultados el paso actual es "2 Elegir" y "1 Buscar" vuelve a los filtros. Las tarjetas de una misma fila quedan alineadas aunque un nombre ocupe dos líneas (subgrid). "Recuperaciones" pasa a "Recup. por partido". Cada destacado dice por qué está: "#1 en rating" y, entre los destacados, "Más minutos" o "Mejor % de pases"; la sección es más compacta. Solo frontend.
+
 ## 2026-12-11 (desplegables, destacados y fotos)
 - UI-015 (en testing): la lista que se abre en los desplegables (Posición, Liga, Ordenar por, Rol) deja de verse con el estilo del sistema: bordes redondeados, fondo y sombra de las tarjetas, la opción elegida en dorado suave y la de debajo del puntero en gris. Usa el select personalizable de CSS: sigue siendo un `<select>` nativo, así que el teclado y el lector de pantalla no cambian. En Safari y Firefox queda la lista del sistema. Solo frontend.
 - BUS-011 (en testing): con una liga elegida, arriba de los candidatos aparece "Destacados": hasta 3 jugadores de la búsqueda con mayor rating y al menos 900 minutos (RN-050, propuesta). Solo en la página 1; un destacado no se repite en los candidatos; si el pedido falla, no aparece. Solo frontend: usa `GET /jugadores` con `orden=rating`.

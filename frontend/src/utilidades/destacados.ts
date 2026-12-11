@@ -18,6 +18,35 @@ export function consultaDestacados(params: URLSearchParams): URLSearchParams | n
   return consulta;
 }
 
+/** El único destacado con el valor más alto de una métrica; con empate o sin datos, ninguno. */
+function lider(
+  destacados: JugadorResumen[],
+  valor: (j: JugadorResumen) => number | null,
+): number | null {
+  const conDato = destacados.filter((j) => valor(j) !== null);
+  if (conDato.length < 2) return null;
+  const maximo = Math.max(...conDato.map((j) => valor(j)!));
+  const lideres = conDato.filter((j) => valor(j) === maximo);
+  return lideres.length === 1 ? lideres[0].id : null;
+}
+
+/** UI-016: las etiquetas de cada destacado (vienen ordenados por rating, RN-021): su puesto en
+ *  rating y, entre los destacados, si es el único con más minutos o mejor % de pases. */
+export function etiquetasDestacados(destacados: JugadorResumen[]): Map<number, string[]> {
+  const masMinutos = lider(destacados, (j) => j.minutos_jugados);
+  const mejoresPases = lider(destacados, (j) => j.pases_precision_pct);
+  return new Map(
+    destacados.map((j, i) => [
+      j.id,
+      [
+        `#${i + 1} en rating`,
+        ...(j.id === masMinutos ? ['Más minutos'] : []),
+        ...(j.id === mejoresPases ? ['Mejor % de pases'] : []),
+      ],
+    ]),
+  );
+}
+
 /** El backend deja los rating nulos al final (RN-021): un jugador sin rating no es destacado. */
 export function filtrarDestacados(jugadores: JugadorResumen[]): JugadorResumen[] {
   return jugadores.filter((j) => j.rating !== null).slice(0, CANTIDAD_DESTACADOS);

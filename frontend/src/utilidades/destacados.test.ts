@@ -1,5 +1,5 @@
 import type { JugadorResumen } from '../tipos/api';
-import { consultaDestacados, filtrarDestacados } from './destacados';
+import { consultaDestacados, etiquetasDestacados, filtrarDestacados } from './destacados';
 
 describe('BUS-011 consultaDestacados (RN-050)', () => {
   it('test_bus_011_sin_liga_no_hay_destacados', () => {
@@ -40,5 +40,31 @@ describe('BUS-011 filtrarDestacados', () => {
 
   it('test_bus_011_como_maximo_3', () => {
     expect(filtrarDestacados([j(1, 8), j(2, 7), j(3, 6), j(4, 5)])).toHaveLength(3);
+  });
+});
+
+describe('UI-016 etiquetasDestacados', () => {
+  const d = (id: number, rating: number | null, minutos: number | null, pases: number | null) =>
+    ({ id, rating, minutos_jugados: minutos, pases_precision_pct: pases }) as JugadorResumen;
+
+  it('test_ui_016_puesto_en_rating_y_lo_que_lidera_entre_los_destacados', () => {
+    const etiquetas = etiquetasDestacados([
+      d(1, 6.88, 3237, 76),
+      d(2, 6.88, 1587, 72),
+      d(3, 6.87, 2856, 83),
+    ]);
+    expect(etiquetas.get(1)).toEqual(['#1 en rating', 'Más minutos']);
+    expect(etiquetas.get(2)).toEqual(['#2 en rating']);
+    expect(etiquetas.get(3)).toEqual(['#3 en rating', 'Mejor % de pases']);
+  });
+
+  it('test_ui_016_un_empate_o_un_dato_faltante_no_lleva_etiqueta_extra', () => {
+    const etiquetas = etiquetasDestacados([d(1, 7, 2000, null), d(2, 6.5, 2000, null)]);
+    expect(etiquetas.get(1)).toEqual(['#1 en rating']);
+    expect(etiquetas.get(2)).toEqual(['#2 en rating']);
+  });
+
+  it('test_ui_016_con_un_solo_destacado_solo_va_el_puesto', () => {
+    expect(etiquetasDestacados([d(1, 7, 2000, 80)]).get(1)).toEqual(['#1 en rating']);
   });
 });
