@@ -8,7 +8,7 @@ import ProgresoFlujo from '../componentes/ProgresoFlujo';
 import Paginacion from '../componentes/Paginacion';
 import TarjetaJugador from '../componentes/TarjetaJugador';
 import { useAvisar } from '../contexto/AvisosContext';
-import { buscarJugadores, listarLigas } from '../servicios/jugadores';
+import { buscarDestacados, buscarJugadores, listarLigas } from '../servicios/jugadores';
 import { ErrorApi } from '../servicios/api';
 import { guardarPerfil, obtenerPerfil } from '../servicios/perfilBusqueda';
 import { alternarSeguimiento } from '../servicios/seguimiento';
@@ -29,6 +29,7 @@ import {
   sinOrdenNoDisponible,
   TAMANO_TARJETAS,
 } from '../utilidades/filtros';
+import { consultaDestacados, MINUTOS_MIN_DESTACADO } from '../utilidades/destacados';
 import { POSICIONES } from '../utilidades/formato';
 import { guardarUltimaBusqueda } from '../utilidades/persistencia';
 import { MAX_COMPARAR, useSeleccion } from '../utilidades/seleccion';
@@ -85,6 +86,8 @@ export default function Buscar() {
   const avisar = useAvisar();
   const [ligas, setLigas] = useState<Liga[]>([]);
   const [respuesta, setRespuesta] = useState<RespuestaBusqueda | null>(null);
+  // BUS-011: los de mejor rendimiento de la búsqueda, arriba de los candidatos (RN-050)
+  const [destacados, setDestacados] = useState<JugadorResumen[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   // Selección para comparar (CMP-001, RN-007)
@@ -147,6 +150,22 @@ export default function Buscar() {
         setError(mensajeDeError(e));
       })
       .finally(() => vigente && setCargando(false));
+    return () => {
+      vigente = false;
+    };
+  }, [params, viendo]);
+
+  // BUS-011: solo en la página 1 y con una liga elegida (RN-029). Si falla, no hay sección:
+  // los candidatos se ven igual.
+  useEffect(() => {
+    setDestacados([]);
+    const primeraPagina = (params.get('pagina') ?? '1') === '1';
+    const consulta = viendo && primeraPagina ? consultaDestacados(params) : null;
+    if (!consulta) return;
+    let vigente = true;
+    buscarDestacados(consulta)
+      .then((d) => vigente && setDestacados(d))
+      .catch(() => vigente && setDestacados([]));
     return () => {
       vigente = false;
     };
@@ -227,15 +246,11 @@ export default function Buscar() {
   async function alternar(j: JugadorResumen) {
     try {
       avisar(await alternarSeguimiento(j));
-      setRespuesta(
-        (r) =>
-          r && {
-            ...r,
-            resultados: r.resultados.map((x) =>
-              x.id === j.id ? { ...x, en_seguimiento: !x.en_seguimiento } : x,
-            ),
-          },
-      );
+      // El mismo jugador puede estar en los destacados y en los candidatos: se actualizan los dos
+      const alternado = (x: JugadorResumen) =>
+        x.id === j.id ? { ...x, en_seguimiento: !x.en_seguimiento } : x;
+      setRespuesta((r) => r && { ...r, resultados: r.resultados.map(alternado) });
+      setDestacados((d) => d.map(alternado));
     } catch {
       avisar('No se pudo actualizar la lista de seguimiento.');
     }
@@ -268,6 +283,10 @@ export default function Buscar() {
     return () => document.removeEventListener('keydown', alTeclear);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seleccion]);
+
+  // BUS-011: un destacado no se repite en los candidatos (los destacados solo están en la página 1)
+  const idsDestacados = new Set(destacados.map((d) => d.id));
+  const candidatos = respuesta?.resultados.filter((j) => !idsDestacados.has(j.id)) ?? [];
 
   const filtrosSinPaginado = new URLSearchParams(params);
   filtrosSinPaginado.delete('pagina');
@@ -314,6 +333,31 @@ export default function Buscar() {
           />
 
           <div className="results">
+            {destacados.length > 0 && (
+              <section className="destacados" aria-labelledby="titulo-destacados">
+                <div className="destacados__cab">
+                  <h2 id="titulo-destacados">Destacados</h2>
+                  <p>
+                    Mejor rating de tu búsqueda, con al menos {MINUTOS_MIN_DESTACADO} minutos
+                    jugados.
+                  </p>
+                </div>
+                <div className="pgrid">
+                  {destacados.map((j) => (
+                    <TarjetaJugador
+                      key={j.id}
+                      jugador={j}
+                      filtros={params.toString()}
+                      onAlternarSeguimiento={alternar}
+                      seleccionado={seleccion.some((s) => s.id === j.id)}
+                      onAlternarSeleccion={alternarSeleccion}
+                      destacado
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
             <div className="results__bar">
               <div>
                 <h2>Candidatos</h2>
@@ -398,7 +442,7 @@ export default function Buscar() {
                     {/* Mientras llegan los resultados nuevos se siguen viendo los anteriores, atenuados */}
                     <div className={`cuerpo${cargando ? ' is-cargando' : ''}`} aria-busy={cargando}>
                       <div className="pgrid">
-                        {respuesta.resultados.map((j) => (
+                        {candidatos.map((j) => (
                           <TarjetaJugador
                             key={j.id}
                             jugador={j}

@@ -52,6 +52,7 @@ INF-001 → DAT-001 → DAT-002 → AUT-001 → AUT-002 → BUS-001..004 → BUS
 | BUS-005 | Crear, guardar y cargar el perfil de búsqueda | hecho (pantalla agregada el 27/11) | P1 | — | — | specs/busqueda/BUS-005.md |
 | BUS-006 | Resultados: orden, paginado, sin resultados y selección | hecho | P0 | — (nueva) | — | specs/busqueda/BUS-006.md |
 | BUS-010 | Buscar jugadores por nombre | hecho | P1 | — (nueva) | — | specs/busqueda/BUS-010.md |
+| BUS-011 | Destacados arriba de los resultados (RN-050, propuesta) | en testing | P1 | — (nueva) | — | specs/busqueda/BUS-011.md |
 
 ### Módulo: Jugador
 
@@ -101,10 +102,12 @@ INF-001 → DAT-001 → DAT-002 → AUT-001 → AUT-002 → BUS-001..004 → BUS
 | ID | Feature | Estado | Prioridad | Vence | Responsables | Spec |
 |---|---|---|---|---|---|---|
 | JUG-004 | Nombre y apellido completos en todo el sistema | en testing | P1 | — (nueva) | — | specs/jugador/JUG-004.md |
+| JUG-006 | Foto del jugador en las tarjetas (guardada o del CDN de API-Football; falta confirmar licencias de imágenes) | en testing | P1 | — (nueva) | — | specs/jugador/JUG-006.md |
 | UI-013 | Tipografía: Archivo extendido en títulos y cifras | en testing | P1 | — (nueva) | — | specs/interfaz/UI-013.md |
 | UI-012 | Navegación: etiquetas, barra de escritorio flotante y nombre del usuario con mayúscula inicial | en testing | P1 | — (nueva) | — | specs/interfaz/UI-012.md |
 | UI-011 | Hero más grande, animación de entrada y "Cómo funciona" animado | en testing | P1 | — (nueva) | — | specs/interfaz/UI-011.md |
 | UI-014 | Home: "Por qué StatsLine" con mini demos y "Cómo funciona" como demo guiada | en testing | P1 | — (nueva) | — | specs/interfaz/UI-014.md |
+| UI-015 | Lista de opciones propia en los desplegables (bordes redondeados) | en testing | P1 | — (nueva) | — | specs/interfaz/UI-015.md |
 | CMP-007 | Comparación en filas apiladas y resumen final | en testing | P1 | — (nueva) | — | specs/comparacion/CMP-007.md |
 | CMP-002 | Exportar la comparación en PDF (pasa de R2 al MVP) | en testing | P1 | — | — | specs/comparacion/CMP-002.md |
 

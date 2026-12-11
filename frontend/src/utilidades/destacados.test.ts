@@ -1,0 +1,44 @@
+import type { JugadorResumen } from '../tipos/api';
+import { consultaDestacados, filtrarDestacados } from './destacados';
+
+describe('BUS-011 consultaDestacados (RN-050)', () => {
+  it('test_bus_011_sin_liga_no_hay_destacados', () => {
+    expect(consultaDestacados(new URLSearchParams('posicion=defensor&ver=1'))).toBeNull();
+  });
+
+  it('test_bus_011_pide_los_3_de_mayor_rating_con_900_minutos', () => {
+    const consulta = consultaDestacados(
+      new URLSearchParams('posicion=defensor&liga_id=2&edad_min=20&ver=1&pagina=3&orden=valor'),
+    )!;
+    expect(consulta.get('posicion')).toBe('defensor');
+    expect(consulta.get('liga_id')).toBe('2');
+    expect(consulta.get('edad_min')).toBe('20');
+    expect(consulta.get('orden')).toBe('rating');
+    expect(consulta.get('minutos_min')).toBe('900');
+    expect(consulta.get('pagina')).toBe('1');
+    expect(consulta.get('tamano')).toBe('3');
+    expect(consulta.has('ver')).toBe(false);
+  });
+
+  it('test_bus_011_respeta_un_minimo_de_minutos_mayor', () => {
+    const consulta = consultaDestacados(new URLSearchParams('liga_id=2&minutos_min=1500'))!;
+    expect(consulta.get('minutos_min')).toBe('1500');
+  });
+
+  it('test_bus_011_un_minimo_menor_sube_a_900', () => {
+    const consulta = consultaDestacados(new URLSearchParams('liga_id=2&minutos_min=300'))!;
+    expect(consulta.get('minutos_min')).toBe('900');
+  });
+});
+
+describe('BUS-011 filtrarDestacados', () => {
+  const j = (id: number, rating: number | null) => ({ id, rating }) as JugadorResumen;
+
+  it('test_bus_011_descarta_los_que_no_tienen_rating', () => {
+    expect(filtrarDestacados([j(1, 7.1), j(2, null), j(3, 6.5)]).map((x) => x.id)).toEqual([1, 3]);
+  });
+
+  it('test_bus_011_como_maximo_3', () => {
+    expect(filtrarDestacados([j(1, 8), j(2, 7), j(3, 6), j(4, 5)])).toHaveLength(3);
+  });
+});

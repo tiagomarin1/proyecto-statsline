@@ -16,6 +16,7 @@ from typing import Any
 
 from app.modelos.enums import Posicion
 from app.servicios.cruce_sportmonks import JugadorSportmonks
+from app.sincronizacion.foto import url_de_foto
 
 # IDs de los tipos de estadística de jugador (docs.sportmonks.com/v3, `player-statistics`)
 TIPO_MINUTOS = 119
@@ -153,6 +154,7 @@ def _mapear_jugador(jugador: dict[str, Any], paises: dict[int, str]) -> JugadorS
         apellido=_texto(jugador.get("lastname"), LARGO_APELLIDO),
         fecha_nacimiento=_fecha(jugador.get("date_of_birth")),
         nacionalidad=_texto(paises.get(jugador.get("nationality_id")), LARGO_NACIONALIDAD),
+        foto_url=url_de_foto(jugador.get("image_path")),
     )
 
 

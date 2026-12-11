@@ -76,6 +76,7 @@ Datos personales del jugador. Las estadísticas van aparte, en `EstadisticaTempo
 | apellido | VARCHAR(80) | sí | — | `player.lastname` |
 | fecha_nacimiento | DATE | sí | — | `player.birth.date`. Con esto se calcula la edad (RN-009) |
 | nacionalidad | VARCHAR(60) | sí | — | |
+| foto_url | VARCHAR(500) | sí | — | JUG-006 (aprobado por el PO el 11/12/2026, migración 0004). URL https de la foto en la fuente; no se guardan imágenes. `NULL` = sin foto |
 | valor_mercado_eur | INTEGER | sí | — | Viene de transfermarkt-datasets. `NULL` = costo no disponible (RN-002). `CHECK ≥ 0` |
 | id_transfermarkt | INT | sí | — | Jugador de Transfermarkt con el que se cruzó. Único cuando no es nulo |
 | valor_mercado_fecha | DATE | sí | — | Fecha del valor según el dataset |

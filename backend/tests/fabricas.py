@@ -97,6 +97,7 @@ def crear_jugador(
     valor_mercado_fecha: date | None = None,
     id_transfermarkt: int | None = None,
     id_sportmonks: int | None = None,
+    foto_url: str | None = None,
 ) -> Jugador:
     numero = _siguiente()
     jugador = Jugador(
@@ -110,6 +111,7 @@ def crear_jugador(
         valor_mercado_fecha=valor_mercado_fecha,
         id_transfermarkt=id_transfermarkt,
         id_sportmonks=id_sportmonks,
+        foto_url=foto_url,
     )
     session.add(jugador)
     session.flush()

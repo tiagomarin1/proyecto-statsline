@@ -4,11 +4,12 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { JugadorResumen, Liga, PerfilBusqueda, RespuestaBusqueda } from '../tipos/api';
 import Buscar from './Buscar';
 import { ErrorApi } from '../servicios/api';
-import { buscarJugadores, listarLigas } from '../servicios/jugadores';
+import { buscarDestacados, buscarJugadores, listarLigas } from '../servicios/jugadores';
 import { guardarPerfil, obtenerPerfil } from '../servicios/perfilBusqueda';
 
 vi.mock('../servicios/jugadores', () => ({
   buscarJugadores: vi.fn(),
+  buscarDestacados: vi.fn().mockResolvedValue([]),
   listarLigas: vi.fn().mockResolvedValue([]),
 }));
 vi.mock('../servicios/perfilBusqueda', () => ({
@@ -804,5 +805,78 @@ describe('UI-007: guía en Buscar', () => {
     expect(screen.getByRole('dialog', { name: 'Atajos de teclado' })).toBeInTheDocument();
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
+describe('BUS-011: destacados arriba de los candidatos (RN-050)', () => {
+  const destacadosMock = vi.mocked(buscarDestacados);
+
+  afterEach(() => {
+    buscarMock.mockReset();
+    destacadosMock.mockReset();
+    destacadosMock.mockResolvedValue([]);
+  });
+
+  it('test_bus_011_ver_los_destacados', async () => {
+    buscarMock.mockResolvedValue(respuesta([jugador(1), jugador(2)]));
+    destacadosMock.mockResolvedValue([jugador(7), jugador(8)]);
+    renderizar(resultados('liga_id=2&posicion=defensor'));
+
+    const seccion = await screen.findByRole('region', { name: 'Destacados' });
+    expect(within(seccion).getByText('Jugador 7')).toBeInTheDocument();
+    expect(within(seccion).getByText('Jugador 8')).toBeInTheDocument();
+    expect(within(seccion).getAllByText('Destacado')).toHaveLength(2);
+    const consulta = destacadosMock.mock.lastCall![0];
+    expect(consulta.get('liga_id')).toBe('2');
+    expect(consulta.get('posicion')).toBe('defensor');
+  });
+
+  it('test_bus_011_un_destacado_no_se_repite_en_los_candidatos', async () => {
+    buscarMock.mockResolvedValue(respuesta([jugador(7), jugador(1)], { total: 30 }));
+    destacadosMock.mockResolvedValue([jugador(7)]);
+    renderizar(resultados('liga_id=2'));
+
+    const seccion = await screen.findByRole('region', { name: 'Destacados' });
+    expect(within(seccion).getByText('Jugador 7')).toBeInTheDocument();
+    expect(screen.getAllByText('Jugador 7')).toHaveLength(1);
+    expect(screen.getByText('Jugador 1')).toBeInTheDocument();
+    expect(screen.getByText('30 resultados')).toBeInTheDocument();
+  });
+
+  it('test_bus_011_sin_liga_no_se_piden_ni_se_muestran', async () => {
+    buscarMock.mockResolvedValue(respuesta([jugador(1)]));
+    renderizar(resultados('posicion=defensor'));
+
+    await screen.findByText('Jugador 1');
+    expect(destacadosMock).not.toHaveBeenCalled();
+    expect(screen.queryByRole('region', { name: 'Destacados' })).toBeNull();
+  });
+
+  it('test_bus_011_sin_destacados_no_hay_seccion', async () => {
+    buscarMock.mockResolvedValue(respuesta([jugador(1)]));
+    renderizar(resultados('liga_id=2'));
+
+    await screen.findByText('Jugador 1');
+    await waitFor(() => expect(destacadosMock).toHaveBeenCalled());
+    expect(screen.queryByRole('region', { name: 'Destacados' })).toBeNull();
+  });
+
+  it('test_bus_011_en_la_pagina_2_no_se_repite', async () => {
+    buscarMock.mockResolvedValue(respuesta([jugador(1)], { pagina: 2, total: 20 }));
+    destacadosMock.mockResolvedValue([jugador(7)]);
+    renderizar(resultados('liga_id=2&pagina=2'));
+
+    await screen.findByText('Jugador 1');
+    expect(screen.queryByRole('region', { name: 'Destacados' })).toBeNull();
+  });
+
+  it('test_bus_011_si_falla_los_candidatos_se_ven_igual', async () => {
+    buscarMock.mockResolvedValue(respuesta([jugador(1)]));
+    destacadosMock.mockRejectedValue(new Error('caída'));
+    renderizar(resultados('liga_id=2'));
+
+    expect(await screen.findByText('Jugador 1')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Destacados' })).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });

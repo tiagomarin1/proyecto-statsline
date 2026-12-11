@@ -37,6 +37,7 @@ from app.servicios.estadistica_vigente import (
 )
 from app.servicios.nombre_completo import nombre_completo
 from app.servicios.presupuesto import filtrar_por_presupuesto, sin_valor_de_mercado
+from app.sincronizacion.foto import expresion_foto_url
 
 # Filtro de BUS-003 → columna de la consulta con la que se compara (RN-001)
 METRICAS_TACTICAS = {
@@ -80,6 +81,7 @@ def consulta_base(usuario_id: int) -> Select:
             Jugador.nombre,
             Jugador.nombre_pila,
             Jugador.apellido,
+            expresion_foto_url().label("foto_url"),
             Jugador.fecha_nacimiento,
             Jugador.valor_mercado_eur,
             vigente.c.posicion,
@@ -186,6 +188,7 @@ def a_jugador_resumen(fila: RowMapping, hoy: date) -> JugadorResumen:
         id=fila["id"],
         nombre=fila["nombre"],
         nombre_completo=nombre_completo(fila["nombre"], fila["nombre_pila"], fila["apellido"]),
+        foto_url=fila["foto_url"],
         posicion=fila["posicion"],
         edad=calcular_edad(fila["fecha_nacimiento"], hoy),
         equipo=fila["equipo"],
