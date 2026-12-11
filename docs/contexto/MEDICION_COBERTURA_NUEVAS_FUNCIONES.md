@@ -54,6 +54,47 @@ Lesiones (`sidelined`, por equipo de la temporada): registros con tipo, categor�
 - Los fines de contrato de Primera Nacional, B Metropolitana y Federal A **no son confiables solos**: 357 a 701 por liga figuran por vencer en 6 meses, algo que sugiere que muchos vencen todos el 31/12 por defecto. Hay que validarlo con una muestra a mano antes de usarlo en alertas.
 - Faltan sin medir: sanciones y tarjetas (no se consultó) y la calidad de los datos de rendimiento.
 
+## 1.b Comparación por función y por liga con las demás fuentes (11/12/2026)
+
+Misma regla de etiquetas. Solo Transfermarkt y Sportmonks tienen números medidos para estas funciones. Del resto, lo único firme es lo que dice su documentación o lo que midió la investigación del 14/11/2026. **Ninguna cifra de esta tabla que no diga [medido] sirve para decidir.**
+
+**Ligas que cubre cada fuente** (según `INVESTIGACION_FUENTES_DATOS.md` y las mediciones de hoy):
+
+| Fuente | Liga Prof. | Primera Nacional | B Metro | Federal A | Primera C | Primera D |
+|---|---|---|---|---|---|---|
+| Transfermarkt-datasets | Sí [medido] | No | No | No | No | No |
+| Sportmonks (plan de prueba) | Sí [medido] | Sí [medido] | Sí [medido] | Sí [medido] | Sí [medido] | No incluida en el plan |
+| API-Football | Sí [medido] | Sí [medido] | Sí [medido] | Sí [medido] | Sin jugadores [medido] | Pocos (142) [medido] |
+| TheStatsAPI | Sí [medido] | Sí [medido] | No [medido] | No [medido] | No [medido] | No [medido] |
+| FootyStats | Sí [documentado] | Sí [documentado] | Sí [documentado] | Sí [documentado] | Sí [documentado] | Sí [documentado] |
+| Goalserve | Por nombre, sin confirmar | Sí [documentado] | Sí [documentado] | Por nombre, sin confirmar | Sí [documentado] | Sí [documentado] |
+| OpenFoot | Sí [documentado] | Sí [documentado] | No | No | No | No |
+| BeSoccer, TheSportsDB | Sin confirmar | Sin confirmar | Sin confirmar | Sin confirmar | Sin confirmar | Sin confirmar |
+
+**Qué dato trae cada fuente, por función:**
+
+| Función | Transfermarkt-datasets | Sportmonks | API-Football | TheStatsAPI | FootyStats | Otras |
+|---|---|---|---|---|---|---|
+| **Contrato** (CON-001/002) | Liga Prof. 98 % [medido]; ascenso: nada | Liga Prof. 98 %, P. Nacional 86 %, B Metro 95 %, Federal A 91 %, P. C 24 % [medido] | No lo trae [documentado] | `contract_until` en el plantel; si viene lleno en ligas menores, sin confirmar [documentado] | No [medido] | TheSportsDB: endpoint de contratos sin campos documentados; Goalserve y BeSoccer sin confirmar |
+| **Foto del jugador** (JUG-006) | Liga Prof. 100 % [medido]; ascenso: nada. Licencia sin confirmar | Liga Prof. 72 %, P. Nacional 35 %, B Metro 10 %, Federal A 14 %, P. C 5 % [medido] | Trae foto [documentado]; **sin clave no se midió** | Sin confirmar | Sin confirmar | TheSportsDB tiene campos de foto (`strThumb`, `strCutout`); cobertura sin medir |
+| **Escudo del club** | No viene en el archivo de jugadores [medido] | 70 a 100 % (ver 1) [medido] | Trae escudo [documentado]; sin clave no se midió | Sin confirmar | Sin confirmar | TheSportsDB: 10 de 10 clubes con escudo en cada una de 3 ligas del ascenso, **muestra mínima** [medido] |
+| **Lesiones** (LES-001) | No | Liga Prof. 38 registros, ascenso 18 en total [medido] | Endpoint de lesiones [documentado]; sin clave no se midió | Sin confirmar | No [medido] | BeSoccer tiene endpoint de lesiones [documentado]; ligas sin confirmar |
+| **Tarjetas** (JUG-005) | No | Sin consultar | Completas en Liga Prof.; en el ascenso solo minutos y posición [medido 14/11] | `discipline` [documentado] | Sí, tarjetas por jugador [medido en la página de la API] | Goalserve sin confirmar |
+| **Sanciones** | No | Sin consultar | Sin confirmar | Sin confirmar | No | Ninguna fuente medida |
+| **Representante** (PER-002) | 70 % en Liga Prof. [medido] | No | No | No | No | BDFA y Wikidata sin confirmar |
+
+**Lo que se probó hoy y no sirvió:**
+- **TheSportsDB:** la clave de prueba pública (`123`) devuelve datos de demostración (equipos de Inglaterra) para cualquier liga, y la búsqueda por liga corta en 10 equipos. **No se puede medir la cobertura argentina sin un plan propio** (USD 9 por mes).
+- **OpenFoot:** no respondió desde este entorno (sin conexión).
+- **API-Football, TheStatsAPI, FootyStats (planes con ligas menores), Goalserve, BeSoccer:** necesitan clave, prueba o plan. No hay ninguna en este entorno.
+
+**Lectura (hallazgos, no decisiones):**
+1. Con lo medido, **Sportmonks es la única fuente con contrato en el ascenso** (cuatro de cinco ligas, con fechas a validar). Ninguna otra lo trae verificado.
+2. **Foto:** ninguna fuente medida llega al 80 % fuera de la Liga Profesional. Transfermarkt cubre la Liga Profesional al 100 %, con licencia pendiente.
+3. **Lesiones:** hay que medir API-Football (ya la tenemos contratada para rendimiento) antes de elegir Sportmonks para esta función.
+4. **Tarjetas:** API-Football las trae completas solo en la Liga Profesional. Para el ascenso faltan en las dos fuentes medidas.
+5. La comparación completa necesita tres claves: API-Football (ya del equipo), TheStatsAPI (prueba de 7 días) y TheSportsDB (USD 9).
+
 ## 2. Lo que no se pudo medir y qué hace falta
 
 | Fuente | Qué falta medir | Qué se necesita |
