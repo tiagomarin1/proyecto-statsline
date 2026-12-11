@@ -2,6 +2,11 @@
 
 Se agrega una línea cada vez que una feature pasa a `hecho`, en el mismo commit.
 
+## 2026-12-11 (desplegables, destacados y fotos)
+- UI-015 (en testing): la lista que se abre en los desplegables (Posición, Liga, Ordenar por, Rol) deja de verse con el estilo del sistema: bordes redondeados, fondo y sombra de las tarjetas, la opción elegida en dorado suave y la de debajo del puntero en gris. Usa el select personalizable de CSS: sigue siendo un `<select>` nativo, así que el teclado y el lector de pantalla no cambian. En Safari y Firefox queda la lista del sistema. Solo frontend.
+- BUS-011 (en testing): con una liga elegida, arriba de los candidatos aparece "Destacados": hasta 3 jugadores de la búsqueda con mayor rating y al menos 900 minutos (RN-050, propuesta). Solo en la página 1; un destacado no se repite en los candidatos; si el pedido falla, no aparece. Solo frontend: usa `GET /jugadores` con `orden=rating`.
+- JUG-006 (en testing): `jugador.foto_url` (migración 0004, modelo aprobado por el PO). La sincronización guarda la URL de la foto de API-Football (`photo`) y de Sportmonks (`image_path`, sin la imagen genérica); `GET /jugadores` y `GET /seguimiento` la devuelven. Si no hay foto guardada, se usa la del CDN público de API-Football por `id_api_football` (sin clave ni resincronizar). La tarjeta muestra la foto y, si no hay o no carga, las iniciales. En Buscar, un destacado no se repite en los candidatos.
+
 ## 2026-11-27 (home: mini demos y demo guiada)
 - UI-014 (en testing): las dos secciones de la home debajo del hero dejan de ser tres tarjetas iguales. "Por qué StatsLine" pasa a ser un bento: la razón de los filtros ocupa la tarjeta grande y cada razón muestra una mini demo de la app (chips que se aplican y los primeros candidatos, barras verde, amarilla y roja, la estrella del seguimiento) en lugar de un ícono. "Cómo funciona" pasa a ser una demo guiada: los tres pasos son pestañas y una ventana de la app avanza sola cada 4 segundos cuando la sección está en pantalla, con "Pausar demo"; elegir un paso la frena y las flechas del teclado recorren los pasos. Las cifras son de ejemplo ("Jugador A/B/C", rótulo "Ejemplo"). Con movimiento reducido nada se mueve solo. Solo frontend.
 

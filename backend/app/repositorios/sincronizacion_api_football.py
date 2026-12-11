@@ -20,7 +20,14 @@ from app.sincronizacion.mapeo import DatosDeLiga
 TAMANO_LOTE = 500
 CLAVE_ESTADISTICA = ("jugador_id", "liga_id", "equipo_id", "temporada")
 # Lo que trae API-Football. El valor de mercado (DAT-002) no se toca
-COLUMNAS_JUGADOR = ("nombre", "nombre_pila", "apellido", "fecha_nacimiento", "nacionalidad")
+COLUMNAS_JUGADOR = (
+    "nombre",
+    "nombre_pila",
+    "apellido",
+    "fecha_nacimiento",
+    "nacionalidad",
+    "foto_url",  # JUG-006
+)
 COLUMNAS_ESTADISTICA = (
     "posicion",
     "partidos_jugados",

@@ -27,6 +27,8 @@ class Jugador(Base):
     # Con esto se calcula la edad (RN-009)
     fecha_nacimiento: Mapped[date | None] = mapped_column(Date, index=True)
     nacionalidad: Mapped[str | None] = mapped_column(String(60))
+    # JUG-006: URL de la foto en la fuente. NULL = sin foto (la UI muestra las iniciales)
+    foto_url: Mapped[str | None] = mapped_column(String(500))
     # NULL = costo no disponible (RN-002)
     valor_mercado_eur: Mapped[int | None] = mapped_column(Integer, index=True)
     id_transfermarkt: Mapped[int | None] = mapped_column(Integer, unique=True)

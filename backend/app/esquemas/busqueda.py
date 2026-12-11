@@ -102,6 +102,7 @@ class JugadorResumen(BaseModel):
     id: int
     nombre: str
     nombre_completo: str  # JUG-004, RN-038
+    foto_url: str | None  # JUG-006: null = sin foto, la UI muestra las iniciales
     posicion: Posicion | None
     edad: int | None
     equipo: str

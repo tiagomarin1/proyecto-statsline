@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 
 import type { JugadorResumen } from '../tipos/api';
-import { formatearEur, iniciales, POSICIONES } from '../utilidades/formato';
+import { formatearEur, POSICIONES } from '../utilidades/formato';
+import AvatarJugador from './AvatarJugador';
 import Dato from './Dato';
 
 interface Props {
@@ -12,6 +13,8 @@ interface Props {
   /** Si se pasa, la tarjeta muestra la casilla para elegirlo en la comparación (CMP-001). */
   seleccionado?: boolean;
   onAlternarSeleccion?: (jugador: JugadorResumen) => void;
+  /** BUS-011: la tarjeta va en la sección "Destacados" y lleva la etiqueta (RN-050). */
+  destacado?: boolean;
 }
 
 /** Una métrica en porcentaje: el número y una barra que lo muestra (de 0 a 100 %). Sin dato, la
@@ -37,14 +40,19 @@ export default function TarjetaJugador({
   onAlternarSeguimiento,
   seleccionado,
   onAlternarSeleccion,
+  destacado = false,
 }: Props) {
+  const clases = ['card', 'pcard', seleccionado && 'is-sel', destacado && 'pcard--destacado'];
   return (
-    <article className={`card pcard${seleccionado ? ' is-sel' : ''}`}>
+    <article className={clases.filter(Boolean).join(' ')}>
       <header className="pcard__cab">
-        <span className={`avatar avatar--${j.posicion ?? 'nd'}`} aria-hidden="true">
-          {iniciales(j.nombre_completo)}
-        </span>
+        <AvatarJugador
+          nombreCompleto={j.nombre_completo}
+          posicion={j.posicion}
+          fotoUrl={j.foto_url}
+        />
         <div className="pcard__quien">
+          {destacado && <span className="chip chip--destacado">Destacado</span>}
           <h3 className="pcard__nombre">{j.nombre_completo}</h3>
           <p className="pcard__sub">
             {j.posicion ? POSICIONES[j.posicion] : 'Posición no disponible'} ·{' '}

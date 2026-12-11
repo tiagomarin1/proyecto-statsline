@@ -10,6 +10,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from app.modelos.enums import Posicion
+from app.sincronizacion.foto import url_de_foto
 
 # RN-019. "Forward" apareció en 2026 y su mapeo está como propuesta, pendiente del PO
 POSICIONES_API = {
@@ -38,6 +39,7 @@ class DatosJugador:
     apellido: str | None
     fecha_nacimiento: date | None
     nacionalidad: str | None
+    foto_url: str | None = None  # JUG-006
 
 
 @dataclass(frozen=True)
@@ -148,6 +150,7 @@ def _mapear_jugador(jugador: dict[str, Any]) -> DatosJugador | None:
         apellido=_texto(jugador.get("lastname"), LARGO_APELLIDO),
         fecha_nacimiento=convertir_fecha((jugador.get("birth") or {}).get("date")),
         nacionalidad=_texto(jugador.get("nationality"), LARGO_NACIONALIDAD),
+        foto_url=url_de_foto(jugador.get("photo")),
     )
 
 

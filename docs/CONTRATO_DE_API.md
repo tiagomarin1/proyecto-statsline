@@ -19,6 +19,7 @@ Diseño intencional de la API. FastAPI genera `/docs` a partir del código; este
   "id": 1,
   "nombre": "N. Ferreyra",               // nombre para mostrar de la fuente, a veces abreviado
   "nombre_completo": "Nahuel Ferreyra",  // JUG-004, RN-038. Nunca null: lo que muestra la interfaz
+  "foto_url": "https://media.api-sports.io/football/players/1881.png",  // JUG-006. Guardada o, si no, CDN de API-Football por id. null = sin foto
   "posicion": "defensor",               // RN-019, puede ser null
   "edad": 23,                           // RN-009, puede ser null
   "equipo": "Deportivo Norte",

@@ -103,6 +103,8 @@ export interface JugadorResumen {
   rating: number | null;
   valor_mercado_eur: number | null;
   en_seguimiento: boolean;
+  /** JUG-006: URL de la foto en la fuente. null o ausente = sin foto (se ven las iniciales). */
+  foto_url?: string | null;
 }
 
 // --- Búsqueda ---

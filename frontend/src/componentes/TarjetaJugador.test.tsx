@@ -162,3 +162,40 @@ describe('UI-010: tarjeta de jugador', () => {
     expect(within(container.querySelector('article')!).getByText('Comparar')).toBeInTheDocument();
   });
 });
+
+describe('JUG-006: foto del jugador', () => {
+  const FOTO = 'https://media.api-sports.io/football/players/1881.png';
+
+  it('test_jug006_con_foto_se_ve_la_foto', () => {
+    const { container } = ver({ ...JUGADOR, foto_url: FOTO });
+    const foto = container.querySelector('.avatar img');
+    expect(foto).toHaveAttribute('src', FOTO);
+    expect(foto).toHaveAttribute('alt', '');
+    expect(container.querySelector('.avatar')).not.toHaveTextContent('NF');
+  });
+
+  it('test_jug006_sin_foto_se_ven_las_iniciales', () => {
+    const { container } = ver({ ...JUGADOR, foto_url: null });
+    expect(container.querySelector('.avatar img')).toBeNull();
+    expect(container.querySelector('.avatar')).toHaveTextContent('NF');
+  });
+
+  it('test_jug006_si_la_foto_no_carga_se_ven_las_iniciales', () => {
+    const { container } = ver({ ...JUGADOR, foto_url: FOTO });
+    fireEvent.error(container.querySelector('.avatar img')!);
+    expect(container.querySelector('.avatar img')).toBeNull();
+    expect(container.querySelector('.avatar')).toHaveTextContent('NF');
+  });
+});
+
+describe('BUS-011: etiqueta de destacado', () => {
+  it('test_bus_011_la_tarjeta_destacada_lleva_la_etiqueta', () => {
+    ver(JUGADOR, { destacado: true });
+    expect(screen.getByText('Destacado')).toBeInTheDocument();
+  });
+
+  it('test_bus_011_una_tarjeta_comun_no_la_lleva', () => {
+    ver();
+    expect(screen.queryByText('Destacado')).toBeNull();
+  });
+});

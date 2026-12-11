@@ -39,6 +39,7 @@ def jugador(
     nacimiento: str | None = "1999-03-15",
     posicion: int | None = 26,
     filas: list[dict] | None = None,
+    foto: str | None = None,
 ) -> dict:
     """Un jugador como lo devuelve /players/{id}?include=statistics.details."""
     primero, _, resto = nombre.partition(" ")
@@ -52,6 +53,7 @@ def jugador(
         "lastname": resto or None,
         "display_name": nombre,
         "date_of_birth": nacimiento,
+        "image_path": foto,
         "statistics": [{**f, "player_id": id_jugador} for f in filas or []],
     }
 

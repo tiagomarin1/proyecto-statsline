@@ -629,10 +629,24 @@ Usada en: CMP-004, CMP-006, CMP-007 y CMP-002.
 
 Usada en: JUG-004, UI-010, CMP-007 y CMP-002.
 
+### RN-050 Jugadores destacados de una búsqueda (propuesta, 11/12/2026)
+
+> Se numera 050 porque la rama de specs R2 (sin mergear) ya usa RN-039 a RN-049.
+
+- Son **hasta 3** jugadores de la búsqueda actual (con todos sus filtros), ordenados por **rating** de mayor a menor.
+- Solo cuentan los que tienen **rating** y **al menos 900 minutos** en la temporada vigente (unos 10 partidos completos), para que no quede arriba alguien con uno o dos buenos partidos. Si el usuario filtró por más minutos, vale su filtro.
+- Solo con **una liga elegida** (RN-029). Con "Todas", no hay destacados.
+- Empate de rating: como en RN-021, por `jugador.nombre`.
+
+**Ejemplo:** Defensores de Primera Nacional de 20 a 25 años: A rating 7,10 con 400 minutos, B 6,88 con 3.237, C 6,67 con 3.150, D 6,48 con 3.222, E sin rating con 2.000. Destacados: B, C y D. A queda afuera por minutos y E por no tener rating.
+
+Usada en: BUS-011.
+
 ---
 
 ## Pendientes
 
+- **PO:** validar RN-050 **(propuesta)**: destacados de la búsqueda (BUS-011), con 3 jugadores y 900 minutos como mínimo.
 - ~~**PO:** validar RN-037 **(propuesta)**: lectura de las barras de la comparación (CMP-004).~~ Confirmada por el equipo el 27/11/2026 (CMP-007).
 - ~~**PO:** validar RN-035: búsqueda por nombre (BUS-010).~~ Cerrada como decisión del equipo, Cilento, 26/11/2026.
 - ~~**PO y equipo:** validar ADR-0011, RN-029 y RN-030.~~ Resueltas el 20/11/2026: ADR-0011 aceptada, RN-029 aprobada con el reparto de fuentes de arriba y RN-030 aprobada tal como estaba.

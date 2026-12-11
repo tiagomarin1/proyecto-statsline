@@ -42,6 +42,7 @@ class JugadorSportmonks:
     apellido: str | None
     fecha_nacimiento: date | None
     nacionalidad: str | None = None
+    foto_url: str | None = None  # JUG-006
 
 
 @dataclass(frozen=True)
