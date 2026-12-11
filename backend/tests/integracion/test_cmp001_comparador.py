@@ -60,6 +60,8 @@ def test_cmp001_comparar_3_jugadores(cliente_con_sesion: TestClient, session: Se
         "id": jugador.id,
         "nombre": "Nahuel Ferreyra",
         "nombre_completo": "Nahuel Ferreyra",
+        # JUG-006: sin foto guardada, la del CDN de API-Football por su id
+        "foto_url": f"https://media.api-sports.io/football/players/{jugador.id_api_football}.png",
         "posicion": "defensor",
         "edad": 23,
         "equipo": "Deportivo Norte",

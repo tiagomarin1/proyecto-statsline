@@ -25,7 +25,8 @@ import {
 } from '../utilidades/comparacion';
 import { leerUltimaBusqueda, linkAResultados } from '../utilidades/persistencia';
 import { armarContenidoPdf, busquedaUsada } from '../utilidades/pdfComparacion';
-import { formatearEur, iniciales, POSICIONES } from '../utilidades/formato';
+import AvatarJugador from '../componentes/AvatarJugador';
+import { formatearEur, POSICIONES } from '../utilidades/formato';
 
 /** Lee los ids de la URL (?ids=1,2,3) para que la comparación se pueda compartir y recargar. */
 function idsDeUrl(params: URLSearchParams): number[] {
@@ -259,9 +260,11 @@ export default function Comparar() {
                 onMouseEnter={() => setFocoJugador(j.id)}
                 onMouseLeave={() => setFocoJugador(null)}
               >
-                <span className={`avatar avatar--${j.posicion ?? 'nd'}`} aria-hidden="true">
-                  {iniciales(j.nombre_completo)}
-                </span>
+                <AvatarJugador
+                  nombreCompleto={j.nombre_completo}
+                  posicion={j.posicion}
+                  fotoUrl={j.foto_url}
+                />
                 <h3>{j.nombre_completo}</h3>
                 <p className="pos">
                   {j.posicion ? POSICIONES[j.posicion] : 'Posición no disponible'} ·{' '}

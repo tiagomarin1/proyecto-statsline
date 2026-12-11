@@ -27,6 +27,13 @@ const numero = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 });
 /** UI-010: coma decimal argentina y hasta 2 decimales ("6,45", "2,6", "1.890"). */
 export const formatearNumero = (valor: number) => numero.format(valor);
 
+/** UI-017: con una cantidad fija de decimales, en formato argentino ("2,0", "1,7"). */
+export const formatearConDecimales = (valor: number, decimales: number) =>
+  valor.toLocaleString('es-AR', {
+    minimumFractionDigits: decimales,
+    maximumFractionDigits: decimales,
+  });
+
 /** UI-010: iniciales del avatar, de las dos primeras palabras ("L. Magallán" → "LM"). */
 export function iniciales(nombre: string): string {
   const palabras = nombre.replace(/[.,]/g, ' ').split(/\s+/).filter(Boolean);

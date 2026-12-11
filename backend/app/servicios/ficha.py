@@ -36,6 +36,7 @@ from app.servicios.estadistica_vigente import (
 )
 from app.servicios.nombre_completo import nombre_completo
 from app.servicios.trayectoria import ClubActual, armar_trayectoria
+from app.sincronizacion.foto import expresion_foto_url
 
 # El promedio de un contador (minutos, goles...) no es entero: se muestra con 1 decimal
 DECIMALES_PROMEDIO_CONTADOR = 1
@@ -74,6 +75,7 @@ def obtener_ficha(
         id=fila["id"],
         nombre=fila["nombre"],
         nombre_completo=nombre_completo(fila["nombre"], fila["nombre_pila"], fila["apellido"]),
+        foto_url=fila["foto_url"],
         posicion=fila["posicion"],
         edad=edad,
         fecha_nacimiento=fila["fecha_nacimiento"],
@@ -108,6 +110,7 @@ def _consulta_ficha(jugador_id: int, usuario_id: int) -> Select:
             Jugador.nombre,
             Jugador.nombre_pila,
             Jugador.apellido,
+            expresion_foto_url().label("foto_url"),
             Jugador.fecha_nacimiento,
             Jugador.nacionalidad,
             Jugador.valor_mercado_eur,

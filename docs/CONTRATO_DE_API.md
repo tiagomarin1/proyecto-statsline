@@ -112,6 +112,7 @@ Diseño intencional de la API. FastAPI genera `/docs` a partir del código; este
 ```jsonc
 {
   "id": 1, "nombre": "N. Ferreyra", "nombre_completo": "Nahuel Ferreyra",   // JUG-004, RN-038
+  "foto_url": "https://media.api-sports.io/football/players/1881.png",       // JUG-006. null = sin foto
   "posicion": "defensor", "edad": 23,
   "fecha_nacimiento": "2003-04-12", "nacionalidad": "Argentina",
   "equipo": "Deportivo Norte",
@@ -144,7 +145,7 @@ Diseño intencional de la API. FastAPI genera `/docs` a partir del código; este
 
 ```jsonc
 {
-  "jugadores": [{ "id", "nombre", "nombre_completo", "posicion", "edad", "equipo", "liga", "temporada", "valor_mercado_eur" }],
+  "jugadores": [{ "id", "nombre", "nombre_completo", "foto_url", "posicion", "edad", "equipo", "liga", "temporada", "valor_mercado_eur" }],
                                               // nombre_completo: JUG-004, RN-038
   "filas": [
     { "metrica": "pases_precision_pct", "etiqueta": "% pases completados",

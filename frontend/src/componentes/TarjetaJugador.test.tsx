@@ -203,3 +203,10 @@ describe('UI-016: etiquetas del destacado', () => {
     expect(container.querySelector('.pcard--destacado')).toBeNull();
   });
 });
+
+describe('UI-017: recuperaciones con un decimal', () => {
+  it('test_ui_017_un_entero_se_ve_con_un_decimal', () => {
+    ver({ ...JUGADOR, recuperaciones_por_partido: 2 });
+    expect(screen.getByText('2,0')).toBeInTheDocument();
+  });
+});

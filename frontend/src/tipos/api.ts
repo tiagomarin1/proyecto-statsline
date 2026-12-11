@@ -178,6 +178,8 @@ export interface FichaJugador {
   nombre: string;
   /** JUG-004, RN-038: nombre de pila y apellido; es lo que muestra la interfaz */
   nombre_completo: string;
+  /** JUG-006: null o ausente = sin foto (se ven las iniciales) */
+  foto_url?: string | null;
   posicion: Posicion | null;
   edad: number | null;
   fecha_nacimiento: string | null;
@@ -204,6 +206,8 @@ export interface JugadorComparacion {
   nombre: string;
   /** JUG-004, RN-038: nombre de pila y apellido; es lo que muestra la interfaz */
   nombre_completo: string;
+  /** JUG-006: null o ausente = sin foto (se ven las iniciales) */
+  foto_url?: string | null;
   posicion: Posicion | null;
   edad: number | null;
   equipo: string;

@@ -20,3 +20,15 @@ describe('RN-008: Dato no disponible', () => {
     expect(screen.getByText('61%')).toBeInTheDocument();
   });
 });
+
+describe('UI-017: decimales fijos', () => {
+  it('test_ui_017_con_decimales_un_entero_se_muestra_con_su_decimal', () => {
+    render(<Dato valor={2} decimales={1} />);
+    expect(screen.getByText('2,0')).toBeInTheDocument();
+  });
+
+  it('test_ui_017_con_decimales_se_redondea', () => {
+    render(<Dato valor={1.66} decimales={1} />);
+    expect(screen.getByText('1,7')).toBeInTheDocument();
+  });
+});

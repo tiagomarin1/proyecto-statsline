@@ -11,7 +11,8 @@ import { ErrorApi } from '../servicios/api';
 import { obtenerFicha } from '../servicios/jugadores';
 import { alternarSeguimiento } from '../servicios/seguimiento';
 import type { FichaJugador, Metricas } from '../tipos/api';
-import { formatearEur, formatearNumero, iniciales, POSICIONES } from '../utilidades/formato';
+import AvatarJugador from '../componentes/AvatarJugador';
+import { formatearEur, formatearNumero, POSICIONES } from '../utilidades/formato';
 import { resumenDeFicha } from '../utilidades/jugador';
 import { usePantallaChica } from '../utilidades/pantalla';
 
@@ -129,12 +130,12 @@ export default function Ficha() {
       <div className="ficha">
         <section className="card ficha__hero">
           <div className="ficha__id">
-            <span
-              className={`avatar avatar--xl avatar--${ficha.posicion ?? 'nd'}`}
-              aria-hidden="true"
-            >
-              {iniciales(ficha.nombre_completo)}
-            </span>
+            <AvatarJugador
+              nombreCompleto={ficha.nombre_completo}
+              posicion={ficha.posicion}
+              fotoUrl={ficha.foto_url}
+              className="avatar--xl"
+            />
             <div>
               <h1>{ficha.nombre_completo}</h1>
               <div className="ficha__meta">

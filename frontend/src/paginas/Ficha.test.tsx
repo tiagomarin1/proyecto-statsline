@@ -307,3 +307,34 @@ describe('UI-010: ficha rediseñada', () => {
     expect(container.querySelectorAll('.mitem__avg').length).toBeGreaterThan(0);
   });
 });
+
+describe('JUG-006: foto en la ficha', () => {
+  afterEach(() => obtenerFichaMock.mockReset());
+
+  function verFicha(ficha: FichaJugador) {
+    obtenerFichaMock.mockResolvedValue(ficha);
+    return render(
+      <MemoryRouter initialEntries={['/ficha/1']}>
+        <AvisosProvider>
+          <Routes>
+            <Route path="/ficha/:id" element={<Ficha />} />
+          </Routes>
+        </AvisosProvider>
+      </MemoryRouter>,
+    );
+  }
+
+  it('test_jug006_la_ficha_muestra_la_foto', async () => {
+    const foto = 'https://media.api-sports.io/football/players/1881.png';
+    const { container } = verFicha({ ...FICHA, foto_url: foto });
+    await screen.findByRole('heading', { name: 'Ana Gómez' });
+    expect(container.querySelector('.ficha__id .avatar img')).toHaveAttribute('src', foto);
+  });
+
+  it('test_jug006_la_ficha_sin_foto_muestra_las_iniciales', async () => {
+    const { container } = verFicha({ ...FICHA, foto_url: null });
+    await screen.findByRole('heading', { name: 'Ana Gómez' });
+    expect(container.querySelector('.ficha__id .avatar img')).toBeNull();
+    expect(container.querySelector('.ficha__id .avatar')).toHaveTextContent('AG');
+  });
+});
