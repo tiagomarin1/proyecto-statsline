@@ -96,7 +96,7 @@ El plan gratuito (100 pedidos por día, 10 por minuto) solo deja ver las tempora
 | Primera C | 25 de 25 | 20 de 20 y 19 de 19 | 0 | **0 de 20** | 0 |
 
 - **Escudos:** 100 % en las cinco ligas, la mejor cobertura de todas las fuentes medidas.
-- **Foto:** la URL viene en el 100 % de la muestra, pero **eso no prueba que la imagen sea una foto real**: no abrí las imágenes para ver si hay siluetas genéricas. Hay que revisar una muestra a ojo antes de contarla.
+- **Foto:** la URL viene en el 100 % de la muestra. Se bajaron y miraron las fotos de 20 jugadores de la Liga Profesional y 20 de Primera Nacional (de los fixtures del repo): las 40 imágenes son distintas entre sí (ninguna se repite, así que no hay una silueta genérica compartida) y en Primera Nacional se vieron a ojo: son fotos reales. **B Metropolitana, Federal A y Primera C quedan sin revisar**: la cuenta gratuita de API-Football quedó suspendida (ver abajo) antes de bajar esas muestras.
 - **Lesiones:** la API declara que no cubre lesiones en ninguna liga argentina y las consultas devolvieron 0 registros. **Para LES-001 no sirve.**
 - **Tarjetas:** solo la Liga Profesional trae también duelos (estadísticas completas). En el ascenso los campos de tarjetas vienen cargados solo para algunos jugadores y, como el valor 0 puede ser real o por defecto, **no se pueden dar por confiables**. En Primera C no hay estadísticas de jugador.
 - **Contrato:** `/players/squads` no trae fecha de fin de contrato.
