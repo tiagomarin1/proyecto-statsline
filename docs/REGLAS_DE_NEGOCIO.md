@@ -631,25 +631,26 @@ Usada en: JUG-004, UI-010, CMP-007 y CMP-002.
 
 ---
 
-### RN-039 Situación contractual (propuesta, 11/12/2026)
+### RN-039 Situación contractual (confirmada por el equipo, 11/12/2026)
 
 Se calcula con la fecha de fin de contrato y si el jugador tiene equipo en la fuente. Con "hoy" como la fecha de la consulta:
 
 - `libre`: la fuente dice que no tiene equipo.
 - `vencido`: tiene equipo y el fin de contrato es anterior a hoy.
-- `por_vencer`: el fin de contrato es hoy o hasta 6 meses después **(el plazo es un supuesto; se valida con usuarios)**.
+- `por_vencer`: el fin de contrato es hoy o hasta 6 meses después (plazo confirmado).
 - `con_contrato`: el fin de contrato es posterior a 6 meses.
 - Sin fecha y con equipo: **dato no disponible** (RN-008). Nunca se supone `libre` ni `con_contrato`.
+- **Último año de contrato:** si al jugador le quedan 12 meses o menos (y su contrato no está vencido), la tarjeta y la ficha dicen "Le quedan N meses de contrato". `N` son los meses completos entre hoy y el fin; con menos de 1 mes dice "Le queda menos de 1 mes". Aplica también a `por_vencer`, y la etiqueta sigue siendo la de arriba.
 
-**Ejemplo (hoy 11/12/2026):** fin 30/06/2028 → `con_contrato`; fin 31/12/2026 → `por_vencer`; fin 30/06/2026 con equipo → `vencido`; sin equipo → `libre`; sin fecha y con equipo → "Dato no disponible".
+**Ejemplo (hoy 11/12/2026):** fin 11/09/2027 → `con_contrato` y "Le quedan 9 meses de contrato"; fin 30/04/2027 → `por_vencer` y "Le quedan 4 meses de contrato"; fin 30/06/2028 → `con_contrato` sin aviso de meses; fin 31/12/2026 → `por_vencer`; fin 30/06/2026 con equipo → `vencido`; sin equipo → `libre`; sin fecha y con equipo → "Dato no disponible".
 
 Usada en: CON-001, CON-002, ALE-001, PLA-002 y REE-001.
 
-### RN-040 Alertas de seguimiento (propuesta, 11/12/2026)
+### RN-040 Alertas de seguimiento (umbral confirmado por el equipo, 11/12/2026)
 
 Se genera una alerta por evento y por usuario que tiene al jugador en su lista (RN-026), al correr la sincronización:
 
-- **Baja de precio:** el valor de mercado nuevo es al menos 10 % menor que el anterior **(el umbral es un supuesto)**.
+- **Baja de precio:** el valor de mercado nuevo es al menos 10 % menor que el anterior (umbral confirmado).
 - **Queda libre:** la situación pasa a `libre` (RN-039).
 - **Lesión:** aparece una lesión nueva (RN-041).
 - **Cambio de club:** cambia el equipo.
@@ -669,21 +670,21 @@ Usada en: ALE-001.
 
 Usada en: LES-001, ALE-001 y PLA-002.
 
-### RN-042 Disciplina (propuesta, 11/12/2026)
+### RN-042 Disciplina (confirmada por el equipo, 11/12/2026)
 
 - Se muestran amarillas, rojas y partidos jugados de la estadística vigente (RN-017).
 - `tarjetas_por_partido = (amarillas + rojas) / partidos`, con dos decimales. Con 0 partidos, "Dato no disponible".
-- Las sanciones solo se muestran si una fuente las trae. **El perfil mediático no se calcula** mientras no haya una fuente medible.
+- Las sanciones solo se muestran si una fuente las trae. **El perfil mediático queda afuera** (decisión del equipo del 11/12/2026); las tarjetas sí se muestran.
 
 **Ejemplo:** 5 amarillas, 1 roja y 20 partidos → (5 + 1) / 20 = 0,30. Con 0 partidos → "Dato no disponible", no 0.
 
 Usada en: JUG-005.
 
-### RN-043 Fotos y escudos (propuesta, 11/12/2026)
+### RN-043 Fotos y escudos (umbral confirmado por el equipo, 11/12/2026)
 
 - Se muestra la imagen solo si la URL de la fuente existe. Si no, iniciales del nombre completo.
 - Se usa la URL de la fuente, sin copiar el archivo, y solo si su licencia lo permite.
-- Se implementa si al menos el 80 % de los jugadores y equipos de cada liga tiene imagen **(umbral propuesto)**.
+- Se implementa si al menos el 80 % de los jugadores y equipos de cada liga tiene imagen (umbral confirmado). La fuente todavía no está elegida: se decide con la medición de cobertura.
 
 **Ejemplo:** una liga con 412 de 500 jugadores con foto tiene 82 %, así que alcanza. Otra con 300 de 500 tiene 60 %, así que no se muestra en esa liga todavía.
 
@@ -769,7 +770,7 @@ Usada en: VID-001, PER-001 y PER-002.
 - ~~**PO:** validar RN-028, el mapeo de `Forward` en RN-019 y el cruce por palabras de RN-002 (paso 2b).~~ Cerradas como decisión del equipo, Cilento, 26/11/2026.
 - ~~**PO, antes del Demo Day:** el valor de mercado casi no cubre el ascenso (RN-002, cobertura medida). Decidir si la demo del presupuesto se apoya en la Liga Profesional.~~ Desde el 26/11/2026 el presupuesto no tiene tope (RN-003), así que la demo se apoya en la Liga Profesional, que es la que tiene valores.
 - ~~**Backend:** verificar la cobertura de transfermarkt-datasets en las ligas argentinas.~~ Medida el 28/10 en DAT-002 (ver RN-002).
-- **Equipo y PO (11/12/2026):** validar RN-039 a RN-049 **(propuestas)** antes de pasar sus specs a Ready. Quedan abiertos: el plazo de "por vencer" (6 meses), el umbral de baja de precio (10 %), el umbral de imágenes (80 %), las cantidades sugeridas por posición y el perfil mediático (sin fuente medible).
+- **Equipo y PO (11/12/2026):** RN-039, RN-040, RN-042 y RN-043 quedaron confirmadas por el equipo el 11/12/2026 (por vencer a 6 meses con aviso de meses restantes en el último año, baja de precio desde 10 %, tarjetas sí y perfil mediático no, imágenes con 80 % de cobertura). Falta validar RN-041 y RN-044 a RN-049 antes de pasar sus specs a Ready; en RN-048 las cantidades sugeridas por posición siguen como supuesto.
 - **Datos (11/12/2026):** medir la cobertura de contrato, lesiones, sanciones, fotos y escudos en las 6 ligas antes de implementar CON-001, LES-001, JUG-005 y JUG-006. Hacen falta las claves de Sportmonks y API-Football.
 - **Diseño:** ajustar el prototipo:
   - pasar a EUR;
