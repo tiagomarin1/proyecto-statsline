@@ -1,8 +1,8 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 import type { JugadorResumen, Liga, PerfilBusqueda, RespuestaBusqueda } from '../tipos/api';
-import Buscar from './Buscar';
+import Buscar, { MS_AVISO_DEMORA } from './Buscar';
 import { ErrorApi } from '../servicios/api';
 import { buscarDestacados, buscarJugadores, listarLigas } from '../servicios/jugadores';
 import { guardarPerfil, obtenerPerfil } from '../servicios/perfilBusqueda';
@@ -951,21 +951,32 @@ describe('UI-019: panel lateral desde los resultados', () => {
   });
 });
 
-describe('UI-021: mientras llegan los candidatos', () => {
-  afterEach(() => buscarMock.mockReset());
-
-  it('test_ui_021_la_primera_carga_muestra_tarjetas_de_espera', async () => {
-    buscarMock.mockReturnValue(new Promise(() => {}));
-    renderizar(RESULTADOS);
-    expect(await screen.findByRole('status')).toHaveTextContent('Buscando jugadores…');
-    expect(document.querySelectorAll('.pcard--esperando').length).toBeGreaterThan(0);
+describe('UI-021 y UI-022: mientras llegan los candidatos', () => {
+  afterEach(() => {
+    buscarMock.mockReset();
+    vi.useRealTimers();
   });
 
-  it('test_ui_021_cuando_llegan_desaparecen', async () => {
+  it('test_ui_022_la_primera_carga_muestra_el_esqueleto_de_tarjetas', async () => {
+    buscarMock.mockReturnValue(new Promise(() => {}));
+    renderizar(RESULTADOS);
+    expect(await screen.findByRole('status', { name: 'Cargando' })).toBeInTheDocument();
+    expect(document.querySelectorAll('.esq__tarjeta').length).toBeGreaterThan(0);
+  });
+
+  it('test_ui_022_si_tarda_avisa', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    buscarMock.mockReturnValue(new Promise(() => {}));
+    renderizar(RESULTADOS);
+    expect(screen.queryByText(/tardando más de lo normal/)).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(MS_AVISO_DEMORA));
+    expect(screen.getByText(/tardando más de lo normal/)).toBeInTheDocument();
+  });
+
+  it('test_ui_021_cuando_llegan_desaparece', async () => {
     buscarMock.mockResolvedValue(respuesta([jugador(1)]));
     renderizar(RESULTADOS);
     expect(await screen.findByText('Jugador 1')).toBeInTheDocument();
-    expect(screen.queryByText('Buscando jugadores…')).toBeNull();
-    expect(document.querySelector('.pcard--esperando')).toBeNull();
+    expect(screen.queryByRole('status', { name: 'Cargando' })).toBeNull();
   });
 });

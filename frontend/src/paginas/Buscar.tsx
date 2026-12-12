@@ -9,6 +9,7 @@ import ProgresoFlujo from '../componentes/ProgresoFlujo';
 import Paginacion from '../componentes/Paginacion';
 import TarjetaJugador from '../componentes/TarjetaJugador';
 import { useAvisar } from '../contexto/AvisosContext';
+import Esqueleto from '../componentes/Esqueleto';
 import { buscarDestacados, buscarJugadores, listarLigas } from '../servicios/jugadores';
 import { ErrorApi } from '../servicios/api';
 import { guardarPerfil, obtenerPerfil } from '../servicios/perfilBusqueda';
@@ -87,8 +88,8 @@ function resumenDePerfil(perfil: PerfilBusqueda, ligas: Liga[]) {
 }
 
 /** Los filtros viven en la URL: se pueden compartir y sobreviven al "volver" desde la ficha. */
-/** UI-021: cuántas tarjetas de espera se ven mientras llega la primera página. */
-const TARJETAS_DE_ESPERA = 6;
+/** UI-022: a partir de cuántos milisegundos de espera se avisa que está tardando. */
+export const MS_AVISO_DEMORA = 4000;
 
 export default function Buscar() {
   const [params, setParams] = useSearchParams();
@@ -102,6 +103,16 @@ export default function Buscar() {
   // UI-019: el jugador del panel lateral y el botón que lo abrió (para devolverle el foco)
   const [panel, setPanel] = useState<{ id: number; boton: HTMLButtonElement } | null>(null);
   const [cargando, setCargando] = useState(true);
+  // UI-022: si la primera página tarda, se avisa
+  const [demora, setDemora] = useState(false);
+  useEffect(() => {
+    if (!cargando) {
+      setDemora(false);
+      return;
+    }
+    const reloj = setTimeout(() => setDemora(true), MS_AVISO_DEMORA);
+    return () => clearTimeout(reloj);
+  }, [cargando]);
   const [error, setError] = useState('');
   // Selección para comparar (CMP-001, RN-007)
   const { seleccion, setSeleccion, alternar: alternarSeleccion } = useSeleccion(avisar);
@@ -423,20 +434,17 @@ export default function Buscar() {
               </div>
             )}
 
-            {/* UI-021: en la primera carga no hay resultados anteriores que atenuar */}
+            {/* UI-021 y UI-022: en la primera carga no hay resultados anteriores que atenuar. Si
+                tarda (el servidor gratis se duerme), se avisa en vez de dejar la espera muda */}
             {!respuesta && cargando && !error && (
-              <div className="pgrid">
-                <p className="sr-only" role="status">
-                  Buscando jugadores…
-                </p>
-                {Array.from({ length: TARJETAS_DE_ESPERA }, (_, i) => (
-                  <div key={i} className="pcard pcard--esperando" aria-hidden="true">
-                    <span />
-                    <span />
-                    <span />
-                  </div>
-                ))}
-              </div>
+              <>
+                {demora && (
+                  <p className="results__demora" role="status">
+                    Está tardando más de lo normal. Seguimos buscando…
+                  </p>
+                )}
+                <Esqueleto tipo="lista" />
+              </>
             )}
 
             {respuesta && (
