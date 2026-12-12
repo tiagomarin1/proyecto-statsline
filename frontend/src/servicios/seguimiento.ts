@@ -1,7 +1,19 @@
-import type { JugadorResumen, RespuestaSeguimiento } from '../tipos/api';
+import type {
+  CambiosSeguimiento,
+  DatosSeguimiento,
+  JugadorSeguido,
+  RespuestaSeguimiento,
+} from '../tipos/api';
 import { pedirApi } from './api';
 
-export const listarSeguimiento = () => pedirApi<JugadorResumen[]>('/seguimiento');
+export const listarSeguimiento = () => pedirApi<JugadorSeguido[]>('/seguimiento');
+
+/** SEG-003: estado, quién lo acercó, notas y video de un jugador de la lista. */
+export const actualizarSeguimiento = (jugador_id: number, cambios: CambiosSeguimiento) =>
+  pedirApi<DatosSeguimiento>(`/seguimiento/${jugador_id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(cambios),
+  });
 
 export const seguirJugador = (jugador_id: number) =>
   pedirApi<RespuestaSeguimiento>('/seguimiento', {

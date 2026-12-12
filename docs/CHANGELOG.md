@@ -3,6 +3,13 @@
 Se agrega una línea cada vez que una feature pasa a `hecho`, en el mismo commit.
 
 
+
+## 2026-12-12 (trabajo del club: notas, PDF de la ficha y datos honestos)
+Sale del informe "Quejas del scouting en clubes chicos": al club chico le duele verificar al jugador que le acercan y llevarlo a la comisión.
+- SEG-003 (en testing): cada jugador de la lista de seguimiento guarda estado (RN-055, aprobada por el PO), quién lo acercó, notas y link de video. La lista se filtra por estado y la ficha muestra "Tus notas". Cambio del modelo canónico aprobado por el PO (migración 0005). `PATCH /seguimiento/{jugador_id}`.
+- JUG-009 (en testing): "Descargar PDF" en la ficha arma una hoja para la comisión con los datos, el rendimiento contra su liga, fortalezas y debilidad, y las notas del seguimiento.
+- RN-015 (cambio aprobado por el PO): el promedio de la posición es de la misma liga, como los percentiles.
+- UI-025 (en testing): la tarjeta, la ficha y los PDF dicen la temporada de los datos y si la liga tiene datos básicos. La portada marca B Metropolitana como "datos básicos". No se nombra a los proveedores. RN-014 actualizada.
 ## 2026-12-12 (destacados del ascenso más rápidos)
 - UI-024 (en testing): `GET /jugadores/destacados/ascenso` devuelve los destacados del ascenso (RN-054) en un solo pedido. Antes eran un pedido por liga, que además esperaba a que cargaran las ligas. El servidor los guarda 10 minutos en memoria y a cada usuario solo le marca cuáles sigue. La pantalla de filtros los pide apenas abre.
 ## 2026-12-12 (revisión de datos: trayectoria y valor de mercado)

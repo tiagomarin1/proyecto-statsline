@@ -219,7 +219,8 @@ Misma posición y una diferencia menor a un margen en cada métrica oficial, ord
 ### RN-014 Reporte PDF (pasa al MVP; decisión del equipo, 27/11/2026)
 
 - Incluye, en este orden: encabezado (logo, club del usuario y fecha), los jugadores comparados (nombre completo, posición, equipo, edad y valor de mercado), la búsqueda usada (si hay una guardada en el navegador), métrica por métrica (valor, barra y "Mejor"/"Peor" escritos), el resumen por jugador, las notas del usuario (si escribió) y el pie "Generado por StatsLine el dd/mm/aaaa".
-- **No** muestra la temporada ni los nombres de los proveedores, igual que el resto de la interfaz (reemplaza lo que decía antes: "la fecha de los datos, temporada de API-Football y corte de Transfermarkt").
+- **No** muestra los nombres de los proveedores. **Sí** muestra la temporada de cada jugador (cambio aprobado por el PO el 12/12/2026, UI-025: decir de qué temporada son los datos da más confianza que ocultarlo).
+- La etiqueta del mejor de cada métrica es "Líder" y la del peor "Más bajo" (RN-006, UI-020).
 - Exporta siempre a todos los jugadores y todas las métricas, aunque se haya ocultado a alguien o filtrado la tabla. Un dato faltante dice "Dato no disponible" (RN-008).
 - No incluye el radar, la lista de seguimiento ni el historial.
 
@@ -233,7 +234,8 @@ Usada en: CMP-002.
 
 ### RN-015 Promedio de la posición (ficha)
 
-- Es el promedio de la métrica entre los jugadores de la **misma posición** en la temporada actual de **todas las ligas del MVP**, ignorando nulos.
+- Es el promedio de la métrica entre los jugadores de la **misma posición y la misma liga**, con su estadística vigente (RN-017), ignorando nulos. **Cambio aprobado por el PO el 12/12/2026:** antes mezclaba todas las ligas del MVP, y un defensor del Federal A se medía contra el promedio de toda la base, con ligas de nivel y fuentes distintas (RN-029). Ahora usa el mismo grupo que los percentiles (RN-051), pero sin mínimo de minutos.
+- **Ejemplo:** un defensor de Primera Nacional con 72 % de pases se compara con el promedio de los defensores de Primera Nacional (por ejemplo, 68 %: "+4 pts sobre el promedio"), no con el de todas las ligas.
 - Si nadie tiene el dato, se muestra "—".
 - En la ficha aparece como una marca sobre la barra.
 
@@ -423,7 +425,7 @@ si ninguna cumple: se usa la más nueva y la liga queda sin_datos o basica segú
 ```
 
 - **El umbral de 100** evita que, al arrancar una temporada, la liga pase a una temporada con 2 o 3 jugadores cargados. Hasta que la nueva tenga el plantel, la liga sigue en la anterior.
-- **Se mezclan temporadas:** la búsqueda en todas las ligas, el comparador y el promedio de la posición (RN-015) pueden juntar jugadores de temporadas distintas. La interfaz no muestra la temporada (decisión del equipo, Cilento, 26/11/2026); la API la sigue devolviendo.
+- **Se mezclan temporadas:** la búsqueda en todas las ligas y el comparador pueden juntar jugadores de temporadas distintas. Desde el 12/12/2026 la interfaz **muestra la temporada** de cada jugador en la tarjeta, la ficha y los PDF (UI-025, decisión del PO que reemplaza la del equipo del 26/11/2026). El promedio de la posición ya no mezcla ligas (RN-015).
 - Con `--temporada` (corrida manual) no se aplica la regla: se usa la temporada pedida.
 
 **Ejemplo (datos del 29/10):** Liga Profesional → 2026 (unos 1.200 jugadores con minutos). Primera Nacional → 2026 tiene 4 jugadores y ninguno con minutos, así que no alcanza → 2025. Primera C → ni 2026, ni 2025, ni 2024 llegan a 100 → queda en 2026, `sin_datos`.
@@ -670,6 +672,17 @@ Usada en: BUS-011.
 **Ejemplo:** Primera Nacional tiene a A (7,38, 1.900 min), B (7,20, 2.400 min), C (7,15, 950 min) y D (7,60, 600 min); Torneo Federal A tiene a E (7,35) y F (7,10); Primera B Metropolitana no tiene datos. Se muestran A, B y C (D queda afuera por minutos), y después E y F.
 
 Usada en: UI-023.
+
+### RN-055 Estados de un jugador en seguimiento (aprobada por el PO el 12/12/2026)
+
+- Cada jugador de la lista de seguimiento de un usuario tiene **un** estado: **Seguido** (por defecto, al agregarlo), **Visto en vivo**, **Ofrecido por representante** o **Descartado**.
+- El estado lo cambia el usuario cuando quiere, en cualquier orden. No hay transiciones obligatorias.
+- "Descartado" no saca al jugador de la lista: queda con sus notas, para no volver a evaluarlo de cero si lo ofrecen otra vez.
+- El estado, quién lo acercó, las notas y el video son del usuario (RN-026): otro usuario no los ve.
+
+**Ejemplo:** un representante ofrece a A. El scout lo agrega a la lista (Seguido), le pone "Ofrecido por representante" y "Lo acercó: representante Pérez", y pega el link del partido completo. Lo ve en vivo, pasa a "Visto en vivo" y anota "pierde duelos aéreos". La comisión decide no avanzar: queda "Descartado", con la nota.
+
+Usada en: SEG-003.
 
 ### RN-051 Percentil de una métrica (aprobada por el PO el 12/12/2026)
 

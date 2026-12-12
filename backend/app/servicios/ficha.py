@@ -23,6 +23,7 @@ from app.modelos import Equipo, Jugador, Liga, Seguimiento
 from app.modelos.enums import Posicion
 from app.repositorios import jugador as repositorio_jugador
 from app.repositorios import trayectoria as repositorio_trayectoria
+from app.servicios import seguimiento as servicio_seguimiento
 from app.servicios.coincidencia import DatosJugadorCoincidencia, evaluar_coincidencia
 from app.servicios.edad import calcular_edad
 from app.servicios.estadistica_vigente import (
@@ -93,13 +94,14 @@ def obtener_ficha(
                 for metrica, decimales in METRICAS_FICHA.items()
             }
         ),
-        promedios_posicion=_promedios_posicion(session, fila["posicion"]),
+        promedios_posicion=_promedios_posicion(session, fila["posicion"], fila["liga_id"]),
         valor_mercado=_valor_mercado(fila["valor_mercado_eur"], fila["valor_mercado_fecha"]),
         en_seguimiento=fila["en_seguimiento"],
         # JUG-007, RN-051: solo se ordena la liga del jugador (UI-021)
         percentiles=Percentiles(
             **percentiles_por_jugador(session, [fila]).get(fila["id"], SIN_PERCENTILES)
         ),
+        seguimiento=servicio_seguimiento.datos_de(session, usuario_id, fila["id"]),
         coincidencia=evaluar_coincidencia(filtros, datos_coincidencia),
         trayectoria=_trayectoria(session, fila),
     )
@@ -146,9 +148,9 @@ def _consulta_ficha(jugador_id: int, usuario_id: int) -> Select:
     )
 
 
-def _consulta_promedios(posicion: Posicion) -> Select:
-    """RN-015: promedio entre los jugadores de la misma posición, con su estadística vigente
-    de la temporada actual de todas las ligas. AVG ignora los nulos y da NULL si nadie tiene el
+def _consulta_promedios(posicion: Posicion, liga_id: int) -> Select:
+    """RN-015: promedio entre los jugadores de la misma posición y la misma liga (cambio aprobado
+    el 12/12/2026), con su estadística vigente. AVG ignora los nulos y da NULL si nadie tiene el
     dato."""
     vigente = consulta_estadistica_vigente()
     columnas = {
@@ -157,14 +159,16 @@ def _consulta_promedios(posicion: Posicion) -> Select:
         "recuperaciones_por_partido": recuperaciones_por_partido(vigente),
     }
     return select(*(func.avg(columna).label(nombre) for nombre, columna in columnas.items())).where(
-        vigente.c.posicion == posicion
+        vigente.c.posicion == posicion, vigente.c.liga_id == liga_id
     )
 
 
-def _promedios_posicion(session: Session, posicion: Posicion | None) -> PromediosPosicion:
+def _promedios_posicion(
+    session: Session, posicion: Posicion | None, liga_id: int
+) -> PromediosPosicion:
     if posicion is None:
         return PromediosPosicion(**dict.fromkeys(METRICAS_FICHA))
-    [fila] = repositorio_jugador.listar(session, _consulta_promedios(posicion), 1, 0)
+    [fila] = repositorio_jugador.listar(session, _consulta_promedios(posicion, liga_id), 1, 0)
     return PromediosPosicion(
         **{
             metrica: redondear(

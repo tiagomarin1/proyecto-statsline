@@ -193,9 +193,21 @@ GET /api/v1/jugadores/destacados/ascenso        (requiere sesión)
 
 | Método | Ruta | Auth | Request | 2xx | Errores |
 |---|---|---|---|---|---|
-| GET | `/seguimiento` | 🔒 | — | 200 `[JugadorResumen]`, del más reciente al más viejo | — |
+| GET | `/seguimiento` | 🔒 | — | 200 `[JugadorSeguido]`, del más reciente al más viejo: el `JugadorResumen` más `seguimiento` (SEG-003) | — |
+| PATCH | `/seguimiento/{jugador_id}` | 🔒 | cualquiera de `{estado, origen, notas, video_url}` (SEG-003, RN-055). Texto vacío = `null` | 200 `DatosSeguimiento` | 404 `no_en_seguimiento`, 422 `validacion` (estado desconocido, `origen` de más de 120, `notas` de más de 2.000, `video_url` que no empieza con `http://` o `https://` o de más de 500) |
 | POST | `/seguimiento` | 🔒 | `{jugador_id}` | 201 si se agregó, 200 si ya estaba (idempotente). Cuerpo: `{jugador_id, aviso}`, con el aviso de RN-026 | 404 `jugador_inexistente`, 422 `validacion` |
-| DELETE | `/seguimiento/{jugador_id}` | 🔒 | — | 204 (idempotente) | — |
+| DELETE | `/seguimiento/{jugador_id}` | 🔒 | — | 204 (idempotente). Borra también lo anotado (SEG-003) | — |
+
+```
+// DatosSeguimiento (SEG-003). También va en la ficha (`GET /jugadores/{id}`) como `seguimiento`: null si no está en mi lista
+{
+  "estado": "ofrecido_por_representante",   // RN-055: seguido | visto_en_vivo | ofrecido_por_representante | descartado
+  "origen": "Representante Pérez",          // null si vacío
+  "notas": "Pierde duelos aéreos.",         // null si vacío
+  "video_url": "https://youtu.be/abc",      // null si vacío
+  "actualizado_en": "2026-12-12T18:30:00"   // null si nunca se editó
+}
+```
 
 ## Salud
 

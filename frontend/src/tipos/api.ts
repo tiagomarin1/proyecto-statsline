@@ -186,6 +186,33 @@ export interface ClubEnTrayectoria {
   tramos: TramoTrayectoria[];
 }
 
+// --- Seguimiento (SEG-003, RN-055) ---
+
+export type EstadoSeguimiento =
+  'seguido' | 'visto_en_vivo' | 'ofrecido_por_representante' | 'descartado';
+
+/** Lo que el usuario anotó de un jugador de su lista. Vacío = null (RN-008). */
+export interface DatosSeguimiento {
+  estado: EstadoSeguimiento;
+  origen: string | null;
+  notas: string | null;
+  video_url: string | null;
+  actualizado_en: string | null;
+}
+
+/** GET /seguimiento: la fila de la búsqueda más lo anotado. */
+export interface JugadorSeguido extends JugadorResumen {
+  seguimiento: DatosSeguimiento;
+}
+
+/** PATCH /seguimiento/{id}: solo cambian los campos que vienen; un texto vacío borra. */
+export type CambiosSeguimiento = Partial<{
+  estado: EstadoSeguimiento;
+  origen: string;
+  notas: string;
+  video_url: string;
+}>;
+
 export interface FichaJugador {
   id: number;
   nombre: string;
@@ -208,6 +235,8 @@ export interface FichaJugador {
   en_seguimiento: boolean;
   coincidencia: Coincidencia | null;
   trayectoria: ClubEnTrayectoria[] | null;
+  /** SEG-003: lo que anoté de este jugador; null si no está en mi lista */
+  seguimiento?: DatosSeguimiento | null;
 }
 
 // --- Comparación ---

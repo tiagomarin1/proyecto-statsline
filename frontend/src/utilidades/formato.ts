@@ -98,3 +98,11 @@ export function nombrePropio(nombre: string): string {
 
 /** UI-012: el primer nombre, ya con nombrePropio, para la barra y los avisos ("Hola, Tiago."). */
 export const primerNombre = (nombre: string): string => nombrePropio(nombre).split(' ')[0] ?? '';
+
+/** RN-055: cómo se dice cada estado del seguimiento. */
+export const ESTADOS_SEGUIMIENTO = {
+  seguido: 'Seguido',
+  visto_en_vivo: 'Visto en vivo',
+  ofrecido_por_representante: 'Ofrecido por representante',
+  descartado: 'Descartado',
+} as const;

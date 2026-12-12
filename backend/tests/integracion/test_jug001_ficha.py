@@ -97,13 +97,12 @@ def test_jug001_abrir_ficha(cliente_con_sesion: TestClient, session: Session):
 def test_jug001_rn015_promedio_de_la_posicion_ignora_los_nulos(
     cliente_con_sesion: TestClient, session: Session
 ):
-    # Ejemplo de RN-015: defensores con pases 86, null y 84 → 85,0
+    # RN-015: defensores de la misma liga con pases 86, null y 84 → 85,0
     liga = crear_liga(session)
-    otra_liga = crear_liga(session)
     defensor = crear_jugador(session)
     crear_estadistica(session, jugador=defensor, liga=liga, pases_precision_pct=86, goles=3)
     crear_estadistica(session, liga=liga, pases_precision_pct=None, goles=1)
-    crear_estadistica(session, liga=otra_liga, pases_precision_pct=84, goles=None)
+    crear_estadistica(session, liga=liga, pases_precision_pct=84, goles=None)
     crear_estadistica(session, liga=liga, posicion=Posicion.delantero, pases_precision_pct=10)
 
     promedios = cliente_con_sesion.get(f"{URL}/{defensor.id}").json()["promedios_posicion"]
@@ -218,3 +217,19 @@ def test_jug001_filtros_invalidos_responden_422(cliente_con_sesion: TestClient, 
     respuesta = cliente_con_sesion.get(f"{URL}/{defensor.id}", params={"pases_min": 150})
 
     assert respuesta.status_code == 422
+
+
+def test_jug001_rn015_el_promedio_es_de_la_misma_liga(
+    cliente_con_sesion: TestClient, session: Session
+):
+    # Cambio aprobado el 12/12/2026: otra liga no cuenta, aunque sea la misma posición
+    liga = crear_liga(session)
+    otra_liga = crear_liga(session)
+    defensor = crear_jugador(session)
+    crear_estadistica(session, jugador=defensor, liga=liga, pases_precision_pct=72)
+    crear_estadistica(session, liga=liga, pases_precision_pct=64)
+    crear_estadistica(session, liga=otra_liga, pases_precision_pct=95)
+
+    promedios = cliente_con_sesion.get(f"{URL}/{defensor.id}").json()["promedios_posicion"]
+
+    assert promedios["pases_precision_pct"] == 68.0

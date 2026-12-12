@@ -45,3 +45,12 @@ class EstadoSincronizacion(StrEnum):
     en_curso = "en_curso"
     ok = "ok"
     error = "error"
+
+
+class EstadoSeguimiento(StrEnum):
+    """RN-055: en qué punto está un jugador de la lista de seguimiento (SEG-003)."""
+
+    seguido = "seguido"
+    visto_en_vivo = "visto_en_vivo"
+    ofrecido_por_representante = "ofrecido_por_representante"
+    descartado = "descartado"

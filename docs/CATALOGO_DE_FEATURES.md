@@ -73,6 +73,7 @@ INF-001 → DAT-001 → DAT-002 → AUT-001 → AUT-002 → BUS-001..004 → BUS
 | ID | Feature | Estado | Prioridad | Vence | Responsables | Spec |
 |---|---|---|---|---|---|---|
 | SEG-001 | Lista de seguimiento | hecho | P1 | — | — | specs/seguimiento/SEG-001.md |
+| SEG-003 | Notas, estado (RN-055), quién lo acercó y video de cada jugador seguido | en testing | P1 | — (nueva) | — | specs/seguimiento/SEG-003.md |
 
 ### Módulo: Interfaz
 
@@ -105,6 +106,7 @@ INF-001 → DAT-001 → DAT-002 → AUT-001 → AUT-002 → BUS-001..004 → BUS
 | JUG-006 | Foto del jugador en las tarjetas (guardada o del CDN de API-Football; falta confirmar licencias de imágenes) | en testing | P1 | — (nueva) | — | specs/jugador/JUG-006.md |
 | JUG-007 | Percentiles con color en la tarjeta y la ficha (RN-051) | en testing | P1 | — (nueva) | — | specs/jugador/JUG-007.md |
 | JUG-008 | Métricas de la tarjeta según la posición (RN-053) | en testing | P1 | — (nueva) | — | specs/jugador/JUG-008.md |
+| JUG-009 | PDF de la ficha para la comisión | en testing | P1 | — (nueva) | — | specs/jugador/JUG-009.md |
 | UI-013 | Tipografía: Archivo extendido en títulos y cifras | en testing | P1 | — (nueva) | — | specs/interfaz/UI-013.md |
 | UI-012 | Navegación: etiquetas, barra de escritorio flotante y nombre del usuario con mayúscula inicial | en testing | P1 | — (nueva) | — | specs/interfaz/UI-012.md |
 | UI-011 | Hero más grande, animación de entrada y "Cómo funciona" animado | en testing | P1 | — (nueva) | — | specs/interfaz/UI-011.md |
@@ -119,6 +121,7 @@ INF-001 → DAT-001 → DAT-002 → AUT-001 → AUT-002 → BUS-001..004 → BUS
 | UI-022 | La espera de Buscar usa el esqueleto de UI-005 y avisa si tarda | en testing | P1 | — (nueva) | — | specs/interfaz/UI-022.md |
 | UI-023 | Buscar con destacados del ascenso desde el inicio (RN-054, propuesta), tarjetas de a dos en celular, sin huérfanas en tablet, nombre que abre la vista rápida | en testing | P1 | — (nueva) | — | specs/interfaz/UI-023.md |
 | UI-024 | Destacados del ascenso en un solo pedido, guardados unos minutos en el servidor | en testing | P1 | — (nueva) | — | specs/interfaz/UI-024.md |
+| UI-025 | Temporada y cobertura a la vista en tarjeta, ficha, PDF y portada | en testing | P1 | — (nueva) | — | specs/interfaz/UI-025.md |
 | CMP-007 | Comparación en filas apiladas y resumen final | en testing | P1 | — (nueva) | — | specs/comparacion/CMP-007.md |
 | CMP-002 | Exportar la comparación en PDF (pasa de R2 al MVP) | en testing | P1 | — | — | specs/comparacion/CMP-002.md |
 
