@@ -1674,3 +1674,14 @@ kbd {
     animation: none !important;
   }
 }
+
+/* UI-018: en el tema oscuro, las fotos con fondo blanco se atenúan apenas para no saltar contra la
+   tarjeta */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .avatar--foto img {
+    filter: brightness(0.9);
+  }
+}
+:root[data-theme='dark'] .avatar--foto img {
+  filter: brightness(0.9);
+}

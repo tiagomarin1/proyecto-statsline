@@ -69,17 +69,19 @@ img { max-width: 100%; }
   --espaciado-titulo: -0.02em;
 }
 
+/* UI-018: en el tema oscuro, tarjetas más claras que el fondo y textos secundarios con contraste
+   de 5:1 o más contra las tarjetas. El fondo sigue siendo el grafito de la marca. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #16181D;
-    --surface: #1E2127;
-    --surface-2: #262A31;
-    --surface-3: #30343D;
+    --surface: #22252C;
+    --surface-2: #2B2F37;
+    --surface-3: #353A43;
     --fg: #F1EFEA;
-    --fg-muted: #B9B6AD;
-    --fg-faint: #8C8B86;
-    --line: #31353D;
-    --line-strong: #474C57;
+    --fg-muted: #C6C3BA;
+    --fg-faint: #A6A49E;
+    --line: #393D46;
+    --line-strong: #4F5460;
     --accent: #CBA135;
     --accent-ink: #16181D;
     --accent-soft: #3A311A;
@@ -98,14 +100,14 @@ img { max-width: 100%; }
 
 :root[data-theme="dark"] {
   --bg: #16181D;
-  --surface: #1E2127;
-  --surface-2: #262A31;
-  --surface-3: #30343D;
+  --surface: #22252C;
+  --surface-2: #2B2F37;
+  --surface-3: #353A43;
   --fg: #F1EFEA;
-  --fg-muted: #B9B6AD;
-  --fg-faint: #8C8B86;
-  --line: #31353D;
-  --line-strong: #474C57;
+  --fg-muted: #C6C3BA;
+  --fg-faint: #A6A49E;
+  --line: #393D46;
+  --line-strong: #4F5460;
   --accent: #CBA135;
   --accent-ink: #16181D;
   --accent-soft: #3A311A;
