@@ -338,3 +338,41 @@ describe('JUG-006: foto en la ficha', () => {
     expect(container.querySelector('.ficha__id .avatar')).toHaveTextContent('AG');
   });
 });
+
+describe('JUG-007: percentil en la ficha', () => {
+  afterEach(() => obtenerFichaMock.mockReset());
+
+  it('test_jug007_cada_metrica_con_percentil_dice_su_banda', async () => {
+    obtenerFichaMock.mockResolvedValue({
+      ...FICHA,
+      metricas: {
+        ...SIN_METRICAS,
+        pases_precision_pct: 80,
+        duelos_ganados_pct: 61.5,
+        recuperaciones_por_partido: 1.2,
+        rating: 6.9,
+      },
+      percentiles: {
+        pases_precision_pct: null,
+        duelos_ganados_pct: 90,
+        recuperaciones_por_partido: 50,
+        rating: 10,
+      },
+    });
+    render(
+      <MemoryRouter initialEntries={['/ficha/1']}>
+        <AvisosProvider>
+          <Routes>
+            <Route path="/ficha/:id" element={<Ficha />} />
+          </Routes>
+        </AvisosProvider>
+      </MemoryRouter>,
+    );
+    await screen.findByRole('heading', { name: 'Ana Gómez' });
+    expect(screen.getByText('Percentil 90 · alto')).toHaveClass('mitem__pct--alto');
+    expect(screen.getByText('Percentil 50 · medio')).toBeInTheDocument();
+    expect(screen.getByText('Percentil 10 · bajo')).toBeInTheDocument();
+    // % de pases sin percentil: se ve el número solo
+    expect(screen.getAllByText(/^Percentil \d+ · /)).toHaveLength(3);
+  });
+});

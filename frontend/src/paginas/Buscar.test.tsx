@@ -929,3 +929,22 @@ describe('BUS-011: destacados arriba de los candidatos (RN-050)', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 });
+
+describe('UI-019: panel lateral desde los resultados', () => {
+  afterEach(() => buscarMock.mockReset());
+
+  it('test_ui_019_vista_rapida_abre_el_panel_y_al_cerrar_vuelve_el_foco', async () => {
+    buscarMock.mockResolvedValue(respuesta([jugador(1), jugador(2)]));
+    renderizar(resultados());
+    const boton = await screen.findByRole('button', { name: 'Vista rápida de Jugador 1' });
+
+    fireEvent.click(boton);
+    const panel = screen.getByRole('dialog', { name: 'Jugador 1' });
+    // los resultados siguen ahí
+    expect(screen.getByText('Jugador 2')).toBeInTheDocument();
+
+    fireEvent.keyDown(panel, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(boton).toHaveFocus();
+  });
+});

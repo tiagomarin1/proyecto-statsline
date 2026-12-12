@@ -105,7 +105,16 @@ export interface JugadorResumen {
   en_seguimiento: boolean;
   /** JUG-006: URL de la foto en la fuente. null o ausente = sin foto (se ven las iniciales). */
   foto_url?: string | null;
+  /** JUG-007, RN-051: percentil en su liga y posición. Ausente si la API todavía no lo manda. */
+  percentiles?: Percentiles;
 }
+
+/** JUG-007: las métricas con percentil (RN-051). */
+export type MetricaPercentil =
+  'pases_precision_pct' | 'duelos_ganados_pct' | 'recuperaciones_por_partido' | 'rating';
+
+/** RN-051: de 0 a 100; null = no comparable (menos de 450 minutos, sin dato o pocos comparables). */
+export type Percentiles = Record<MetricaPercentil, number | null>;
 
 // --- Búsqueda ---
 
@@ -180,6 +189,8 @@ export interface FichaJugador {
   nombre_completo: string;
   /** JUG-006: null o ausente = sin foto (se ven las iniciales) */
   foto_url?: string | null;
+  /** JUG-007, RN-051 */
+  percentiles?: Percentiles;
   posicion: Posicion | null;
   edad: number | null;
   fecha_nacimiento: string | null;

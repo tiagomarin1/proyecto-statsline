@@ -10,10 +10,11 @@ import { useAvisar } from '../contexto/AvisosContext';
 import { ErrorApi } from '../servicios/api';
 import { obtenerFicha } from '../servicios/jugadores';
 import { alternarSeguimiento } from '../servicios/seguimiento';
-import type { FichaJugador, Metricas } from '../tipos/api';
+import type { FichaJugador, MetricaPercentil, Metricas, Posicion } from '../tipos/api';
 import AvatarJugador from '../componentes/AvatarJugador';
 import { formatearEur, formatearNumero, POSICIONES } from '../utilidades/formato';
 import { resumenDeFicha } from '../utilidades/jugador';
+import { bandaPercentil, textoPercentil } from '../utilidades/percentiles';
 import { usePantallaChica } from '../utilidades/pantalla';
 
 const METRICAS: { clave: keyof Metricas; label: string; sufijo?: string }[] = [
@@ -42,6 +43,28 @@ function topeMetrica(
   if (clave === 'rating') return 10;
   const base = Math.max(valor, promedio ?? 0);
   return base > 0 ? base * 1.25 : 1;
+}
+
+/** JUG-007: "Percentil 90 · alto" con el color de su banda (RN-051). Sin percentil, nada. */
+function Percentil({
+  percentil,
+  posicion,
+  liga,
+}: {
+  percentil: number | null;
+  posicion: Posicion | null;
+  liga: string;
+}) {
+  const banda = bandaPercentil(percentil);
+  if (percentil === null || banda === null) return null;
+  return (
+    <span
+      className={`mitem__pct mitem__pct--${banda}`}
+      title={textoPercentil(percentil, posicion, liga)}
+    >
+      Percentil {percentil} · {banda}
+    </span>
+  );
 }
 
 /** UI-010: cuánto está el valor sobre o bajo el promedio de la posición (RN-015). Resta de los dos
@@ -111,6 +134,8 @@ export default function Ficha() {
   if (!ficha) return <Esqueleto tipo="ficha" />;
 
   const { metricas, promedios_posicion: promedios, valor_mercado: valor, coincidencia } = ficha;
+  // JUG-007: solo las métricas de RN-051 tienen percentil
+  const percentilDe = (clave: string) => ficha.percentiles?.[clave as MetricaPercentil] ?? null;
   // UI-006: en celular cada sección va en su pestaña; en pantalla ancha se ve todo junto
   const ver = (seccion: typeof pestana) => !chica || pestana === seccion;
   const pestanas = [
@@ -273,6 +298,11 @@ export default function Ficha() {
                       <b className="mitem__num">
                         <Dato valor={valor} sufijo={m.sufijo} />
                       </b>
+                      <Percentil
+                        percentil={percentilDe(m.clave)}
+                        posicion={ficha.posicion}
+                        liga={ficha.liga.nombre}
+                      />
                       <div className="mitem__bar">
                         <div
                           className="mitem__fill"

@@ -17,6 +17,7 @@ from app.esquemas.busqueda import (
     JugadorResumen,
     LigaResumen,
     OrdenBusqueda,
+    Percentiles,
     RespuestaBusqueda,
     Sugerencia,
 )
@@ -30,8 +31,11 @@ from app.servicios.estadistica_vigente import (
     DECIMALES_PORCENTAJE,
     DECIMALES_RATING,
     DECIMALES_RECUPERACIONES,
+    columnas_percentil,
     consulta_estadistica_vigente,
+    consulta_percentiles,
     duelos_ganados_pct,
+    percentiles_de_fila,
     recuperaciones_por_partido,
     redondear,
 )
@@ -72,6 +76,7 @@ ORDENES = {
 def consulta_base(usuario_id: int) -> Select:
     """Un jugador por fila, con su estadística vigente (RN-017) y las métricas de RN-018."""
     vigente = consulta_estadistica_vigente()
+    percentiles = consulta_percentiles()  # JUG-007, RN-051
     en_seguimiento = exists().where(
         Seguimiento.usuario_id == usuario_id, Seguimiento.jugador_id == Jugador.id
     )
@@ -96,10 +101,12 @@ def consulta_base(usuario_id: int) -> Select:
             Liga.cobertura.label("liga_cobertura"),
             Equipo.nombre.label("equipo"),
             en_seguimiento.label("en_seguimiento"),
+            *columnas_percentil(percentiles),
         )
         .join(vigente, vigente.c.jugador_id == Jugador.id)
         .join(Liga, Liga.id == vigente.c.liga_id)
         .join(Equipo, Equipo.id == vigente.c.equipo_id)
+        .outerjoin(percentiles, percentiles.c.jugador_id == Jugador.id)
     )
 
 
@@ -205,6 +212,7 @@ def a_jugador_resumen(fila: RowMapping, hoy: date) -> JugadorResumen:
         rating=redondear(fila["rating"], DECIMALES_RATING),
         valor_mercado_eur=fila["valor_mercado_eur"],
         en_seguimiento=fila["en_seguimiento"],
+        percentiles=Percentiles(**percentiles_de_fila(fila)),
     )
 
 

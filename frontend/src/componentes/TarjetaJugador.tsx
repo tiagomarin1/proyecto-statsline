@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 
-import type { JugadorResumen } from '../tipos/api';
+import type { JugadorResumen, MetricaPercentil } from '../tipos/api';
 import { formatearEur, POSICIONES } from '../utilidades/formato';
+import { bandaPercentil, textoPercentil } from '../utilidades/percentiles';
 import AvatarJugador from './AvatarJugador';
 import Dato from './Dato';
 
@@ -16,20 +17,50 @@ interface Props {
   /** BUS-011 y UI-016: si se pasan, la tarjeta es un destacado y muestra por qué ("#1 en
    *  rating", "Más minutos"). */
   etiquetas?: string[];
+  /** UI-019: si se pasa, la tarjeta muestra "Vista rápida"; recibe el botón para devolverle el
+   *  foco al cerrar el panel. */
+  onVistaRapida?: (jugador: JugadorResumen, boton: HTMLButtonElement) => void;
 }
 
-/** Una métrica en porcentaje: el número y una barra que lo muestra (de 0 a 100 %). Sin dato, la
- *  barra queda vacía (RN-008). */
-function MetricaPct({ etiqueta, valor }: { etiqueta: string; valor: number | null }) {
+/** Una métrica con su barra (JUG-007). Con percentil, la barra lo muestra con el color de su banda
+ *  (RN-051); sin percentil, un porcentaje muestra su valor de 0 a 100 sin color y las demás
+ *  métricas no llevan barra. Sin dato, la barra queda vacía (RN-008). */
+function Metrica({
+  jugador: j,
+  metrica,
+  etiqueta,
+  sufijo,
+  decimales,
+}: {
+  jugador: JugadorResumen;
+  metrica: MetricaPercentil;
+  etiqueta: string;
+  sufijo?: string;
+  decimales?: number;
+}) {
+  const valor = j[metrica];
+  const percentil = j.percentiles?.[metrica] ?? null;
+  const banda = bandaPercentil(percentil);
+  const esPorcentaje = sufijo === '%';
+  const ancho = percentil ?? (esPorcentaje && valor !== null ? valor : null);
   return (
-    <div className="pcard__m">
+    <div
+      className="pcard__m"
+      data-metrica={metrica}
+      title={percentil === null ? undefined : textoPercentil(percentil, j.posicion, j.liga.nombre)}
+    >
       <dt>{etiqueta}</dt>
       <dd>
-        <Dato valor={valor} sufijo="%" />
+        <Dato valor={valor} sufijo={sufijo} decimales={decimales} />
       </dd>
-      <span className="pcard__barra" aria-hidden="true">
-        <i style={{ width: `${valor === null ? 0 : Math.min(100, Math.max(0, valor))}%` }} />
-      </span>
+      {(percentil !== null || esPorcentaje) && (
+        <span
+          className={`pcard__barra${banda ? ` pcard__barra--${banda}` : ''}`}
+          aria-hidden="true"
+        >
+          <i style={{ width: `${Math.min(100, Math.max(0, ancho ?? 0))}%` }} />
+        </span>
+      )}
     </div>
   );
 }
@@ -42,7 +73,9 @@ export default function TarjetaJugador({
   seleccionado,
   onAlternarSeleccion,
   etiquetas,
+  onVistaRapida,
 }: Props) {
+  const bandaRating = bandaPercentil(j.percentiles?.rating);
   const clases = ['card', 'pcard', seleccionado && 'is-sel', etiquetas && 'pcard--destacado'];
   return (
     <article className={clases.filter(Boolean).join(' ')}>
@@ -100,7 +133,14 @@ export default function TarjetaJugador({
             )}
           </b>
         </div>
-        <div className="pcard__kpi">
+        <div
+          className={`pcard__kpi pcard__kpi--rating${bandaRating ? ` pcard__kpi--${bandaRating}` : ''}`}
+          title={
+            j.percentiles?.rating != null
+              ? textoPercentil(j.percentiles.rating, j.posicion, j.liga.nombre)
+              : undefined
+          }
+        >
           <span>Rating</span>
           <b>
             <Dato valor={j.rating} />
@@ -115,14 +155,14 @@ export default function TarjetaJugador({
             <Dato valor={j.minutos_jugados} />
           </dd>
         </div>
-        <MetricaPct etiqueta="% pases" valor={j.pases_precision_pct} />
-        <MetricaPct etiqueta="% duelos" valor={j.duelos_ganados_pct} />
-        <div className="pcard__m">
-          <dt>Recup. por partido</dt>
-          <dd>
-            <Dato valor={j.recuperaciones_por_partido} decimales={1} />
-          </dd>
-        </div>
+        <Metrica jugador={j} metrica="pases_precision_pct" etiqueta="% pases" sufijo="%" />
+        <Metrica jugador={j} metrica="duelos_ganados_pct" etiqueta="% duelos" sufijo="%" />
+        <Metrica
+          jugador={j}
+          metrica="recuperaciones_por_partido"
+          etiqueta="Recup. por partido"
+          decimales={1}
+        />
       </dl>
 
       <footer className="pcard__foot">
@@ -136,6 +176,16 @@ export default function TarjetaJugador({
             />
             <span>Comparar</span>
           </label>
+        )}
+        {onVistaRapida && (
+          <button
+            className="btn btn--ghost btn--sm pcard__rapida"
+            type="button"
+            aria-label={`Vista rápida de ${j.nombre_completo}`}
+            onClick={(e) => onVistaRapida(j, e.currentTarget)}
+          >
+            Vista rápida
+          </button>
         )}
         <Link
           className="btn btn--primary btn--sm"
