@@ -5,10 +5,11 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.db import obtener_session
-from app.esquemas.busqueda import FiltrosBusqueda, RespuestaBusqueda
+from app.esquemas.busqueda import FiltrosBusqueda, JugadorResumen, RespuestaBusqueda
 from app.esquemas.ficha import FichaJugador
 from app.seguridad.dependencias import UsuarioActual
 from app.servicios import busqueda as servicio_busqueda
+from app.servicios import destacados as servicio_destacados
 from app.servicios import ficha as servicio_ficha
 from app.servicios.edad import obtener_hoy
 
@@ -25,6 +26,16 @@ def buscar_jugadores(
     """BUS-001 a BUS-004 y BUS-010: candidatos filtrados por nombre, posición, edad, liga,
     presupuesto y métricas."""
     return servicio_busqueda.buscar_jugadores(session, filtros, usuario.id, hoy)
+
+
+@router.get("/destacados/ascenso", response_model=list[JugadorResumen])
+def destacados_del_ascenso(
+    usuario: UsuarioActual,
+    session: Annotated[Session, Depends(obtener_session)],
+    hoy: Annotated[date, Depends(obtener_hoy)],
+) -> list[JugadorResumen]:
+    """UI-024: los destacados del ascenso de la pantalla de filtros (RN-054), en un solo pedido."""
+    return servicio_destacados.destacados_del_ascenso(session, usuario.id, hoy)
 
 
 @router.get("/{jugador_id}", response_model=FichaJugador)

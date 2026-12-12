@@ -106,6 +106,16 @@ Diseño intencional de la API. FastAPI genera `/docs` a partir del código; este
 - 422 `validacion`: valores fuera de rango, `edad_min > edad_max` o un `nombre` de más de 60 caracteres.
 - 404 `liga_inexistente`.
 
+## Destacados del ascenso (UI-024)
+
+```
+GET /api/v1/jugadores/destacados/ascenso        (requiere sesión)
+→ 200 JugadorResumen[]
+```
+
+- RN-054: de cada liga del ascenso con datos (todas menos la Liga Profesional y las `sin_datos`), en el orden del selector, los 3 de mayor rating con al menos 900 minutos.
+- Va sin filtros. El servidor guarda el resultado 10 minutos en memoria; `en_seguimiento` se calcula para cada usuario en cada pedido.
+
 ## Jugador (ficha)
 
 `GET /jugadores/{id}` 🔒
