@@ -1224,8 +1224,7 @@ h1 {
 }
 
 /* Celular: dos por fila en formato compacto, para recorrer la lista sin tanto scroll. La última que
-   queda sola ocupa la fila entera; los destacados son una fila que se desliza de costado (se ven dos
-   y asoma el siguiente). */
+   queda sola ocupa la fila entera. Los destacados van en filas horizontales (más abajo). */
 @media (max-width: 639px) {
   .pgrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1233,17 +1232,6 @@ h1 {
   }
   .pgrid > .pcard:last-child:nth-child(odd) {
     grid-column: 1 / -1;
-  }
-  .destacados .pgrid {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    overscroll-behavior-x: contain;
-    padding-bottom: 6px;
-  }
-  .destacados .pgrid > .pcard {
-    flex: 0 0 46%;
-    scroll-snap-align: start;
   }
   .pcard__etiquetas .chip {
     white-space: normal;
@@ -1325,5 +1313,76 @@ h1 {
     flex: 1 1 100%;
     justify-content: center;
     min-height: 40px;
+  }
+}
+
+/* UI-023 (pedido del PO): en celular los destacados son filas horizontales, una debajo de la otra,
+   para que los 3 se vean de una: foto, nombre, club y estrella a la izquierda; rating y valor a la
+   derecha. Las métricas, Comparar y Ver ficha quedan en la vista rápida, que se abre tocando la
+   fila. */
+@media (max-width: 639px) {
+  .destacados .pgrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .destacados .pgrid > .pcard {
+    grid-column: auto;
+    grid-row: auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+  }
+  .destacados .pgrid > .pcard > .pcard__cab {
+    display: flex;
+    align-items: center;
+    grid-column: 1;
+    grid-row: 1;
+    padding: 10px 8px 10px 10px;
+  }
+  .destacados .pgrid > .pcard .pcard__quien {
+    grid-row: auto;
+  }
+  .destacados .pgrid > .pcard .pcard__cab .fav {
+    align-self: flex-start;
+    margin-top: -4px;
+  }
+  .destacados .pgrid > .pcard .pcard__etiquetas .chip,
+  .destacados .pgrid > .pcard .pcard__sub,
+  .destacados .pgrid > .pcard .pcard__club {
+    display: block;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .destacados .pgrid > .pcard .pcard__etiquetas {
+    margin-bottom: 2px;
+  }
+  .destacados .pgrid > .pcard .pcard__nombre {
+    font-size: 14px;
+  }
+  .destacados .pgrid > .pcard > .pcard__kpis {
+    grid-column: 2;
+    grid-row: 1;
+    align-content: center;
+    width: 108px;
+    border-block: 0;
+    border-left: 1px solid var(--line);
+  }
+  .destacados .pgrid > .pcard > .pcard__kpis .pcard__kpi {
+    padding: 6px 10px;
+  }
+  .destacados .pgrid > .pcard > .pcard__kpis .pcard__kpi > span {
+    font-size: 9px;
+    letter-spacing: 0.03em;
+  }
+  .destacados .pgrid > .pcard > .pcard__kpis .pcard__kpi b {
+    font-size: 14px;
+  }
+  .destacados .pgrid > .pcard > .pcard__kpis .pcard__kpi--rating {
+    order: -1;
+  }
+  .destacados .pgrid > .pcard > .pcard__mx,
+  .destacados .pgrid > .pcard > .pcard__foot {
+    display: none;
   }
 }

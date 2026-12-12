@@ -5,7 +5,7 @@ Se agrega una línea cada vez que una feature pasa a `hecho`, en el mismo commit
 ## 2026-12-12 (Buscar en celular y tablet)
 - UI-023 (en testing):
   - La pantalla de filtros muestra "Destacados del ascenso": los 3 de mayor rating de cada liga del ascenso con datos (RN-054, propuesta).
-  - En celular, las tarjetas van de a dos en formato compacto, y los destacados se deslizan de costado. En tablet, la última que queda sola y los destacados pasan a formato horizontal.
+  - En celular, las tarjetas van de a dos en formato compacto, y los destacados son filas horizontales para que los 3 se vean de una. En tablet, la última que queda sola y los destacados pasan a formato horizontal.
   - Tocar la foto o el nombre abre la vista rápida, y el pie queda con "Comparar" y "Ver ficha".
   - El rating va siempre con 2 decimales y las recuperaciones con 1. En la ficha, los minutos no llevan decimales.
 
