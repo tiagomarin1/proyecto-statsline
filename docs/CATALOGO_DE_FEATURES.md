@@ -110,6 +110,7 @@ INF-001 → DAT-001 → DAT-002 → AUT-001 → AUT-002 → BUS-001..004 → BUS
 | UI-015 | Lista de opciones propia en los desplegables (bordes redondeados) | en testing | P1 | — (nueva) | — | specs/interfaz/UI-015.md |
 | UI-016 | Pulido de Buscar: paso actual, tarjetas alineadas, motivo de cada destacado | en testing | P1 | — (nueva) | — | specs/interfaz/UI-016.md |
 | UI-017 | "Ordenar por" en una línea, botón dorado al pasar el mouse, recuperaciones con un decimal | en testing | P1 | — (nueva) | — | specs/interfaz/UI-017.md |
+| UI-018 | Tema oscuro más legible: capas, contraste de textos secundarios y fotos atenuadas | en testing | P1 | — (nueva) | — | specs/interfaz/UI-018.md |
 | CMP-007 | Comparación en filas apiladas y resumen final | en testing | P1 | — (nueva) | — | specs/comparacion/CMP-007.md |
 | CMP-002 | Exportar la comparación en PDF (pasa de R2 al MVP) | en testing | P1 | — | — | specs/comparacion/CMP-002.md |
 

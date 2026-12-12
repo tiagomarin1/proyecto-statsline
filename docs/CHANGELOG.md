@@ -2,6 +2,9 @@
 
 Se agrega una línea cada vez que una feature pasa a `hecho`, en el mismo commit.
 
+## 2026-12-12 (tema oscuro más legible)
+- UI-018 (en testing): en el tema oscuro las tarjetas y superficies son un poco más claras que el fondo (que sigue en el grafito de la marca), los textos secundarios suben de contraste (de 4,7:1 a 6,2:1 contra las tarjetas) y las fotos con fondo blanco se atenúan apenas. El PDF de la comparación ya salía sobre fondo blanco: no cambia. Solo frontend.
+
 ## 2026-12-11 (foto en la ficha y detalles de diseño)
 - JUG-006 (en testing): la ficha (`GET /jugadores/{id}`) y la comparación (`POST /comparaciones`) también devuelven `foto_url` y muestran la foto del jugador, con las iniciales si no hay o no carga.
 - BUS-011 (en testing): sin liga elegida (o sin ningún filtro) también hay destacados: el mejor rating de cada liga, en el orden del selector, hasta 3, con la etiqueta "Mejor rating · <liga>". Un pedido por liga, así nunca se ordena por rating mezclando fuentes (RN-029, RN-050).
