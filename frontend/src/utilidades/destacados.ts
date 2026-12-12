@@ -71,3 +71,31 @@ export function etiquetasDestacados(destacados: JugadorResumen[]): Map<number, s
 export function filtrarDestacados(jugadores: JugadorResumen[]): JugadorResumen[] {
   return jugadores.filter((j) => j.rating !== null).slice(0, CANTIDAD_DESTACADOS);
 }
+
+/** RN-054: la liga de primera división. El resto de las ligas del MVP son el ascenso. */
+export const LIGA_PRIMERA = 'Liga Profesional';
+
+/** RN-054: las ligas del ascenso que tienen datos, en el orden del selector. */
+export function ligasDelAscenso(ligas: Liga[]): Liga[] {
+  return ligas.filter((l) => l.nombre !== LIGA_PRIMERA && l.cobertura !== 'sin_datos');
+}
+
+/** RN-054: un pedido por liga del ascenso, con sus 3 de mayor rating y 900 minutos (RN-050). No
+ *  depende de los filtros que se estén cargando. */
+export function consultasDelAscenso(ligas: Liga[]): URLSearchParams[] {
+  return ligasDelAscenso(ligas).map((l) =>
+    consultaDestacados(new URLSearchParams({ liga_id: String(l.id) }))!,
+  );
+}
+
+/** UI-023: "#1 en rating · Primera Nacional": el puesto dentro de su liga (RN-029). */
+export function etiquetasAscenso(destacados: JugadorResumen[]): Map<number, string[]> {
+  const puestos = new Map<number, number>();
+  return new Map(
+    destacados.map((j) => {
+      const puesto = (puestos.get(j.liga.id) ?? 0) + 1;
+      puestos.set(j.liga.id, puesto);
+      return [j.id, [`#${puesto} en rating · ${j.liga.nombre}`]];
+    }),
+  );
+}

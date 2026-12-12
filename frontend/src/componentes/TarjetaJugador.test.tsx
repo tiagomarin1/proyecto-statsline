@@ -313,3 +313,38 @@ describe('JUG-008: métricas según la posición (RN-053)', () => {
     expect(screen.getAllByText('Dato no disponible').length).toBeGreaterThanOrEqual(2);
   });
 });
+
+describe('UI-023: la foto o el nombre abren la vista rápida y el rating lleva 2 decimales', () => {
+  it('test_ui_023_el_nombre_abre_la_vista_rapida', () => {
+    const onVistaRapida = vi.fn();
+    render(
+      <MemoryRouter>
+        <TarjetaJugador
+          jugador={JUGADOR}
+          filtros=""
+          onAlternarSeguimiento={vi.fn()}
+          onVistaRapida={onVistaRapida}
+        />
+      </MemoryRouter>,
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: `Vista rápida de ${JUGADOR.nombre_completo}` }),
+    );
+    expect(onVistaRapida).toHaveBeenCalledWith(JUGADOR, expect.any(HTMLButtonElement));
+    // el pie ya no tiene el botón con texto "Vista rápida"
+    expect(screen.queryByText('Vista rápida')).toBeNull();
+  });
+
+  it('test_ui_023_rating_con_dos_decimales', () => {
+    render(
+      <MemoryRouter>
+        <TarjetaJugador
+          jugador={{ ...JUGADOR, rating: 7.5 }}
+          filtros=""
+          onAlternarSeguimiento={vi.fn()}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('7,50')).toBeInTheDocument();
+  });
+});

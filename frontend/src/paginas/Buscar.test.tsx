@@ -980,3 +980,69 @@ describe('UI-021 y UI-022: mientras llegan los candidatos', () => {
     expect(screen.queryByRole('status', { name: 'Cargando' })).toBeNull();
   });
 });
+
+describe('UI-023: destacados del ascenso en la pantalla de filtros (RN-054)', () => {
+  const destacadosMock = vi.mocked(buscarDestacados);
+  const TODAS: Liga[] = [
+    { id: 1, nombre: 'Liga Profesional', cobertura: 'completa', temporada_actual: 2026 },
+    { id: 2, nombre: 'Primera Nacional', cobertura: 'completa', temporada_actual: 2025 },
+    { id: 3, nombre: 'Primera B Metropolitana', cobertura: 'sin_datos', temporada_actual: 2026 },
+    { id: 6, nombre: 'Torneo Federal A', cobertura: 'completa', temporada_actual: 2026 },
+  ];
+  const delAscenso = (id: number, liga: Liga) => ({
+    ...jugador(id),
+    liga: { id: liga.id, nombre: liga.nombre, cobertura: liga.cobertura },
+  });
+
+  beforeEach(() => {
+    ligasMock.mockResolvedValue(TODAS);
+    destacadosMock.mockImplementation(async (c) =>
+      c.get('liga_id') === '2'
+        ? [delAscenso(21, TODAS[1]), delAscenso(22, TODAS[1])]
+        : [delAscenso(61, TODAS[3])],
+    );
+  });
+  afterEach(() => {
+    ligasMock.mockResolvedValue([]);
+    destacadosMock.mockReset();
+    destacadosMock.mockResolvedValue([]);
+  });
+
+  it('test_ui_023_muestra_los_destacados_del_ascenso_debajo_del_formulario', async () => {
+    renderizar();
+    const seccion = await screen.findByRole('region', { name: 'Destacados del ascenso' });
+    expect(within(seccion).getByText('Jugador 21')).toBeInTheDocument();
+    expect(within(seccion).getByText('Jugador 61')).toBeInTheDocument();
+    expect(within(seccion).getByText('#1 en rating · Primera Nacional')).toBeInTheDocument();
+    expect(within(seccion).getByText('#2 en rating · Primera Nacional')).toBeInTheDocument();
+    expect(within(seccion).getByText('#1 en rating · Torneo Federal A')).toBeInTheDocument();
+  });
+
+  it('test_ui_023_solo_pide_a_las_ligas_del_ascenso_con_datos', async () => {
+    renderizar();
+    await screen.findByRole('region', { name: 'Destacados del ascenso' });
+    const ligasPedidas = destacadosMock.mock.calls.map(([c]) => c.get('liga_id'));
+    expect(ligasPedidas.sort()).toEqual(['2', '6']);
+    for (const [c] of destacadosMock.mock.calls) {
+      expect(c.get('tamano')).toBe('3');
+      expect(c.get('orden')).toBe('rating');
+    }
+  });
+
+  it('test_ui_023_escribir_un_filtro_no_vuelve_a_pedirlos', async () => {
+    renderizar();
+    await screen.findByRole('region', { name: 'Destacados del ascenso' });
+    const pedidos = destacadosMock.mock.calls.length;
+    fireEvent.change(screen.getByLabelText('Edad máxima'), { target: { value: '24' } });
+    fireEvent.change(screen.getByLabelText('Posición'), { target: { value: 'defensor' } });
+    expect(destacadosMock.mock.calls.length).toBe(pedidos);
+  });
+
+  it('test_ui_023_sin_destacados_no_hay_seccion', async () => {
+    destacadosMock.mockResolvedValue([]);
+    renderizar();
+    await screen.findByLabelText('Edad máxima');
+    await waitFor(() => expect(destacadosMock).toHaveBeenCalled());
+    expect(screen.queryByRole('region', { name: 'Destacados del ascenso' })).toBeNull();
+  });
+});

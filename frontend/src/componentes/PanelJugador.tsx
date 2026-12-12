@@ -37,6 +37,12 @@ const NOMBRES_PANEL: Record<MetricaPanel, string> = {
   asistencias: 'Asistencias',
 };
 
+/** UI-023: rating con 2 decimales y recuperaciones con 1, siempre. */
+const DECIMALES: Partial<Record<MetricaPanel, number>> = {
+  rating: 2,
+  recuperaciones_por_partido: 1,
+};
+
 const SUFIJOS: Partial<Record<MetricaPanel, string>> = {
   pases_precision_pct: '%',
   duelos_ganados_pct: '%',
@@ -138,11 +144,7 @@ export default function PanelJugador({
                   <dt>{NOMBRES_PANEL[m]}</dt>
                   <dd>
                     <b>
-                      <Dato
-                        valor={valor}
-                        sufijo={SUFIJOS[m]}
-                        decimales={m === 'recuperaciones_por_partido' ? 1 : undefined}
-                      />
+                      <Dato valor={valor} sufijo={SUFIJOS[m]} decimales={DECIMALES[m]} />
                     </b>
                     {percentil !== null && banda !== null && (
                       <span

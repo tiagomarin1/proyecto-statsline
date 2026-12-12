@@ -22,3 +22,9 @@ describe('UI-020 diferenciaConPromedio', () => {
     expect(diferenciaConPromedio(2, null, false)).toBeNull();
   });
 });
+
+describe('UI-023 diferenciaConPromedio con decimales', () => {
+  it('test_ui_023_los_minutos_sin_decimales', () => {
+    expect(diferenciaConPromedio(1560, 1141.6, false, 0)?.texto).toBe('+418 sobre el promedio');
+  });
+});
