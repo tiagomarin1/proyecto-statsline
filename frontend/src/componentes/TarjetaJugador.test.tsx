@@ -348,3 +348,18 @@ describe('UI-023: la foto o el nombre abren la vista rápida y el rating lleva 2
     expect(screen.getByText('7,50')).toBeInTheDocument();
   });
 });
+
+describe('UI-025: la tarjeta dice de qué temporada son los datos', () => {
+  it('test_ui_025_liga_y_temporada', () => {
+    render(
+      <MemoryRouter>
+        <TarjetaJugador
+          jugador={{ ...JUGADOR, temporada: 2025 }}
+          filtros=""
+          onAlternarSeguimiento={vi.fn()}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText(/Liga Profesional · Temporada 2025/)).toBeInTheDocument();
+  });
+});

@@ -153,8 +153,14 @@ Jugador guardado en la lista de seguimiento de un usuario.
 | usuario_id | BIGINT | no | — | PK compuesta, FK → usuario |
 | jugador_id | BIGINT | no | — | PK compuesta, FK → jugador |
 | creado_en | TIMESTAMP | no | now | La lista se ordena por este campo, del más reciente al más viejo |
+| estado | VARCHAR(30) | no | `seguido` | RN-055: `seguido`, `visto_en_vivo`, `ofrecido_por_representante` o `descartado` (CHECK). SEG-003 |
+| origen | VARCHAR(120) | sí | — | Quién acercó al jugador. SEG-003 |
+| notas | TEXT | sí | — | Notas del usuario (la API limita a 2.000 caracteres). SEG-003 |
+| video_url | VARCHAR(500) | sí | — | Link al video, solo `http://` o `https://`. SEG-003 |
+| actualizado_en | TIMESTAMP | sí | — | Última edición de estado, origen, notas o video. SEG-003 |
 
 - **Invariante:** un jugador aparece una sola vez por usuario. Agregarlo de nuevo no hace nada (es idempotente).
+- **SEG-003 (cambio aprobado por el PO el 12/12/2026, migración 0005):** estado, origen, notas y video son del usuario. Sacar al jugador de la lista los borra.
 
 ### Entidad: Sincronizacion
 

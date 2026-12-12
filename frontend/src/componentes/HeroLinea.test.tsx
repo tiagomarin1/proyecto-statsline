@@ -67,7 +67,13 @@ describe('UI-003: hero de la home', () => {
       within(ligas)
         .getAllByRole('listitem')
         .map((li) => li.textContent),
-    ).toEqual(['Liga Profesional', 'Primera Nacional', 'B Metropolitana', 'Federal A']);
+      // UI-025: la portada dice la verdad sobre la cobertura
+    ).toEqual([
+      'Liga Profesional',
+      'Primera Nacional',
+      'B Metropolitana · datos básicos',
+      'Federal A',
+    ]);
   });
 
   it('con sesión ofrece buscar jugadores y no muestra "Ya tengo cuenta"', () => {

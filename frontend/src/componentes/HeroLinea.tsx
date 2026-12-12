@@ -10,7 +10,13 @@ import { tocaEscribir } from '../utilidades/tituloEscrito';
 import TituloEscrito from './TituloEscrito';
 
 // Primera C y D quedan fuera: por ahora no tienen datos (RN-028).
-const LIGAS = ['Liga Profesional', 'Primera Nacional', 'B Metropolitana', 'Federal A'];
+// UI-025: la portada dice la verdad sobre la cobertura (B Metropolitana tiene datos básicos)
+const LIGAS = [
+  'Liga Profesional',
+  'Primera Nacional',
+  'B Metropolitana · datos básicos',
+  'Federal A',
+];
 
 // Tarjeta de ejemplo (UI-003): las cifras son ilustrativas, no salen de la base, y la tarjeta lo
 // dice con el rótulo "Ejemplo". La barra es el valor sobre el mayor de la fila.

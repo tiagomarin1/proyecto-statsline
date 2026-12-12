@@ -1398,3 +1398,116 @@ h1 {
     display: none;
   }
 }
+
+/* ===== SEG-003: notas, estado, origen y video en la lista de seguimiento ===== */
+/* Las tarjetas del seguimiento llevan un bloque más: sin subgrid de 4 filas */
+.pgrid--seguimiento > .pcard {
+  grid-row: auto;
+  grid-template-rows: none;
+}
+.seg-filtro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.seg-filtro .chip {
+  cursor: pointer;
+}
+.seg-filtro .chip.is-on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+.notas-seg {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.notas-seg__cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.notas-seg__estado {
+  font-weight: 700;
+}
+.notas-seg__estado--visto_en_vivo {
+  color: var(--good);
+  border-color: currentColor;
+}
+.notas-seg__estado--ofrecido_por_representante {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.notas-seg__estado--descartado {
+  color: var(--fg-faint);
+  text-decoration: line-through;
+}
+.notas-seg__dato {
+  margin: 0;
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+.notas-seg__dato b {
+  color: var(--fg);
+}
+.notas-seg__texto {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.notas-seg__video {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.notas-seg--form label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--fg-faint);
+}
+.notas-seg--form textarea.input {
+  resize: vertical;
+  min-height: 84px;
+  font: inherit;
+}
+.notas-seg__error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--bad);
+}
+.notas-seg__acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* UI-025: aviso de cobertura básica en la ficha */
+.ficha__aviso-basico {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  color: var(--fg-muted);
+}
+
+/* SEG-003: las notas en la ficha */
+.ficha__notas {
+  padding: 0;
+  overflow: hidden;
+}
+.ficha__notas h3 {
+  margin: 0;
+  padding: 14px 16px 4px;
+}
+.ficha__notas .notas-seg {
+  border-top: 0;
+  background: transparent;
+}

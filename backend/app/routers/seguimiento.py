@@ -5,8 +5,13 @@ from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Session
 
 from app.db import obtener_session
-from app.esquemas.busqueda import JugadorResumen
-from app.esquemas.seguimiento import PedidoSeguimiento, RespuestaGuardado
+from app.esquemas.seguimiento import (
+    DatosSeguimiento,
+    JugadorSeguido,
+    PedidoActualizarSeguimiento,
+    PedidoSeguimiento,
+    RespuestaGuardado,
+)
 from app.seguridad.dependencias import UsuarioActual
 from app.servicios import seguimiento as servicio_seguimiento
 from app.servicios.edad import obtener_hoy
@@ -14,13 +19,14 @@ from app.servicios.edad import obtener_hoy
 router = APIRouter(prefix="/seguimiento", tags=["seguimiento"])
 
 
-@router.get("", response_model=list[JugadorResumen])
+@router.get("", response_model=list[JugadorSeguido])
 def listar_seguimiento(
     usuario: UsuarioActual,
     session: Annotated[Session, Depends(obtener_session)],
     hoy: Annotated[date, Depends(obtener_hoy)],
-) -> list[JugadorResumen]:
-    """SEG-001: la lista del usuario, del más reciente al más viejo (RN-026)."""
+) -> list[JugadorSeguido]:
+    """SEG-001: la lista del usuario, del más reciente al más viejo (RN-026). SEG-003: cada
+    jugador trae lo que el usuario anotó."""
     return servicio_seguimiento.listar(session, usuario.id, hoy)
 
 
@@ -36,6 +42,17 @@ def guardar_en_seguimiento(
     if not agregado:
         response.status_code = status.HTTP_200_OK
     return respuesta
+
+
+@router.patch("/{jugador_id}", response_model=DatosSeguimiento)
+def actualizar_seguimiento(
+    jugador_id: int,
+    pedido: PedidoActualizarSeguimiento,
+    usuario: UsuarioActual,
+    session: Annotated[Session, Depends(obtener_session)],
+) -> DatosSeguimiento:
+    """SEG-003: estado (RN-055), quién lo acercó, notas y video. Solo cambia lo que viene."""
+    return servicio_seguimiento.actualizar(session, usuario.id, jugador_id, pedido)
 
 
 @router.delete("/{jugador_id}", status_code=status.HTTP_204_NO_CONTENT)

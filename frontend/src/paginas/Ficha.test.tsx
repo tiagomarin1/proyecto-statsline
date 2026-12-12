@@ -1,12 +1,17 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 
 import { AvisosProvider } from '../contexto/AvisosContext';
 import { obtenerFicha } from '../servicios/jugadores';
+import { descargarPdfFicha } from '../servicios/pdf';
 import type { FichaJugador } from '../tipos/api';
 import Ficha from './Ficha';
 
 vi.mock('../servicios/jugadores', () => ({ obtenerFicha: vi.fn() }));
+vi.mock('../servicios/pdf', () => ({ descargarPdfFicha: vi.fn().mockResolvedValue(undefined) }));
+vi.mock('../contexto/SesionContext', () => ({
+  useSesion: () => ({ usuario: { nombre: 'Tiago', club: 'Club Demo' } }),
+}));
 const obtenerFichaMock = vi.mocked(obtenerFicha);
 
 const SIN_METRICAS = {
@@ -42,7 +47,7 @@ const FICHA: FichaJugador = {
 describe('JUG-001: ficha del jugador', () => {
   afterEach(() => obtenerFichaMock.mockReset());
 
-  it('no muestra la temporada de los datos', async () => {
+  it('muestra la temporada de los datos (UI-025, antes se ocultaba)', async () => {
     obtenerFichaMock.mockResolvedValue(FICHA);
     render(
       <MemoryRouter initialEntries={['/ficha/1']}>
@@ -56,8 +61,7 @@ describe('JUG-001: ficha del jugador', () => {
 
     expect(await screen.findByRole('heading', { name: 'Ana Gómez' })).toBeInTheDocument();
     expect(screen.getByText('Liga Profesional')).toBeInTheDocument();
-    expect(screen.queryByText(/Temporada/)).toBeNull();
-    expect(screen.queryByText(/2026/)).toBeNull();
+    expect(screen.getByText(`Temporada ${FICHA.temporada}`)).toBeInTheDocument();
   });
 
   it('CMP-005: "Comparar con…" lleva a Buscar con el jugador listo para comparar', async () => {
@@ -313,6 +317,50 @@ describe('UI-010: ficha rediseñada', () => {
       .closest('.mitem') as HTMLElement;
     expect((rating.querySelector('.mitem__fill') as HTMLElement).style.width).toBe('64.5%');
     expect(container.querySelectorAll('.mitem__avg').length).toBeGreaterThan(0);
+  });
+
+  it('test_ui_025_temporada_en_la_ficha', async () => {
+    ver({ ...CON_DATOS, temporada: 2025 });
+    expect(await screen.findByText('Temporada 2025')).toBeInTheDocument();
+  });
+
+  it('test_ui_025_aviso_de_datos_basicos', async () => {
+    ver({ ...CON_DATOS, liga: { ...CON_DATOS.liga, cobertura: 'basica' } });
+    expect(
+      await screen.findByText(/esta liga publica solo minutos, partidos y goles/i),
+    ).toBeInTheDocument();
+  });
+
+  it('test_jug_009_descarga_el_pdf_de_la_ficha', async () => {
+    ver(CON_DATOS);
+    fireEvent.click(await screen.findByRole('button', { name: 'Descargar PDF' }));
+    await waitFor(() => expect(descargarPdfFicha).toHaveBeenCalled());
+    const contenido = vi.mocked(descargarPdfFicha).mock.lastCall![0];
+    expect(contenido.nombreArchivo).toBe(`StatsLine - ${CON_DATOS.nombre_completo}.pdf`);
+    expect(contenido.encabezado.club).toBe('Club Demo');
+  });
+
+  it('test_seg_003_la_ficha_muestra_mis_notas', async () => {
+    ver({
+      ...CON_DATOS,
+      en_seguimiento: true,
+      seguimiento: {
+        estado: 'visto_en_vivo',
+        origen: 'DT',
+        notas: 'Ver contra Atlanta',
+        video_url: null,
+        actualizado_en: null,
+      },
+    });
+    const notas = await screen.findByRole('region', { name: 'Tus notas' });
+    expect(within(notas).getByText('Visto en vivo')).toBeInTheDocument();
+    expect(within(notas).getByText('Ver contra Atlanta')).toBeInTheDocument();
+  });
+
+  it('test_seg_003_sin_seguimiento_no_hay_notas', async () => {
+    ver({ ...CON_DATOS, en_seguimiento: false, seguimiento: null });
+    await screen.findByRole('button', { name: 'Descargar PDF' });
+    expect(screen.queryByRole('region', { name: 'Tus notas' })).toBeNull();
   });
 });
 

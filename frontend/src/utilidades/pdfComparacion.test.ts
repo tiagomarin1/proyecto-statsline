@@ -72,13 +72,14 @@ describe('CMP-002: contenido del PDF', () => {
     expect(nombreArchivoPdf(new Date(2026, 0, 5))).toBe('StatsLine-comparacion-2026-01-05.pdf');
   });
 
-  it('jugadores con nombre completo, posición, equipo, edad y valor (o "Dato no disponible")', () => {
+  it('jugadores con nombre completo, posición, equipo, liga y temporada (UI-025), edad y valor', () => {
     const c = armarContenidoPdf({ ...base, comparacion: DOS });
     expect(c.jugadores).toEqual([
       {
         nombre: 'Santiago Arias Naranjo',
         posicion: 'Defensor',
         equipo: 'Club 1',
+        temporada: `${liga.nombre} · Temporada 2026`,
         edad: '21 años',
         valor: 'EUR 1.200.000',
       },
@@ -86,6 +87,7 @@ describe('CMP-002: contenido del PDF', () => {
         nombre: 'Lisandro Magallán',
         posicion: 'Defensor',
         equipo: 'Club 2',
+        temporada: `${liga.nombre} · Temporada 2026`,
         edad: '22 años',
         valor: 'Dato no disponible',
       },
@@ -158,9 +160,10 @@ describe('CMP-002: contenido del PDF', () => {
     expect(con.busqueda).toEqual(['Defensor']);
   });
 
-  it('no incluye temporada, fuentes ni proveedores (RN-014)', () => {
+  it('incluye la temporada pero no nombra fuentes ni proveedores (RN-014, UI-025)', () => {
     const texto = JSON.stringify(armarContenidoPdf({ ...base, comparacion: TRES, notas: 'x' }));
-    expect(texto).not.toMatch(/emporada|Transfermarkt|API-Football|Sportmonks|fuente/);
+    expect(texto).toMatch(/Temporada 2026/);
+    expect(texto).not.toMatch(/Transfermarkt|API-Football|Sportmonks|fuente/);
   });
 });
 

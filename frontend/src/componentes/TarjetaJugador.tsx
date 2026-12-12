@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
 import type { JugadorResumen, MetricaPercentil } from '../tipos/api';
@@ -25,6 +26,8 @@ interface Props {
   /** UI-019: si se pasa, la tarjeta muestra "Vista rápida"; recibe el botón para devolverle el
    *  foco al cerrar el panel. */
   onVistaRapida?: (jugador: JugadorResumen, boton: HTMLButtonElement) => void;
+  /** SEG-003: lo que va debajo del pie (las notas del seguimiento). */
+  extra?: ReactNode;
 }
 
 /** Una métrica con su barra (JUG-007). Con percentil, la barra lo muestra con el color de su banda
@@ -79,6 +82,7 @@ export default function TarjetaJugador({
   onAlternarSeleccion,
   etiquetas,
   onVistaRapida,
+  extra,
 }: Props) {
   const bandaRating = bandaPercentil(j.percentiles?.rating);
   const clases = ['card', 'pcard', seleccionado && 'is-sel', etiquetas && 'pcard--destacado'];
@@ -121,7 +125,8 @@ export default function TarjetaJugador({
             {j.edad !== null ? `${j.edad} años` : 'Edad no disponible'}
           </p>
           <p className="pcard__club">
-            {j.equipo} · {j.liga.nombre}{' '}
+            {/* UI-025: la temporada de los datos, a la vista */}
+            {j.equipo} · {j.liga.nombre} · Temporada {j.temporada}{' '}
             {j.liga.cobertura === 'basica' && (
               <span className="chip chip--warn">Datos básicos</span>
             )}
@@ -211,6 +216,7 @@ export default function TarjetaJugador({
           Ver ficha
         </Link>
       </footer>
+      {extra}
     </article>
   );
 }

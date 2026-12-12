@@ -1,5 +1,5 @@
 /** CMP-002: contenido del PDF de la comparación, armado como datos (función pura). Lo dibuja
- *  servicios/pdf.ts con jsPDF. RN-014: sin temporada ni nombres de proveedores. */
+ *  servicios/pdf.ts con jsPDF. RN-014: con la temporada (UI-025) y sin nombres de proveedores. */
 import type { Liga, RespuestaComparacion } from '../tipos/api';
 import { porcentajeBarra, resumenPorJugador } from './comparacion';
 import { etiquetaFiltro, filtrosDeParams } from './filtros';
@@ -19,7 +19,15 @@ export interface FilaPdf {
 export interface ContenidoPdf {
   nombreArchivo: string;
   encabezado: { club: string | null; fecha: string };
-  jugadores: { nombre: string; posicion: string; equipo: string; edad: string; valor: string }[];
+  jugadores: {
+    nombre: string;
+    posicion: string;
+    equipo: string;
+    /** UI-025: "Liga Profesional · Temporada 2026" */
+    temporada: string;
+    edad: string;
+    valor: string;
+  }[];
   /** null: no hay búsqueda guardada en el navegador y la sección no va */
   busqueda: string[] | null;
   metricas: { etiqueta: string; filas: FilaPdf[] }[];
@@ -84,6 +92,7 @@ export function armarContenidoPdf({
       nombre: textoSeguro(j.nombre_completo),
       posicion: j.posicion ? POSICIONES[j.posicion] : 'Posición no disponible',
       equipo: textoSeguro(j.equipo),
+      temporada: textoSeguro(`${j.liga.nombre} · Temporada ${j.temporada}`),
       edad: j.edad !== null ? `${j.edad} años` : 'Edad no disponible',
       valor: valorEur(j.valor_mercado_eur),
     })),

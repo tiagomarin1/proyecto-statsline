@@ -33,6 +33,9 @@ Convenciones:
 | Búsqueda por nombre | `nombre` (parámetro) | Texto con parte del nombre de un jugador que acota la búsqueda. Se compara con `nombre`, `nombre_pila` y `apellido` (RN-035) | search, query, texto libre, buscador | parámetro |
 | Perfil de búsqueda | `perfil_busqueda` | Filtros guardados por el usuario. Hay uno por usuario en el MVP (RN-023) | perfil guardado, búsqueda guardada | `PerfilBusqueda` |
 | Lista de seguimiento | `seguimiento` | Jugadores que el usuario guardó para revisar después | favoritos, watchlist, shortlist | `Seguimiento` |
+| Estado de seguimiento | `estado` | En qué punto está un jugador de la lista: `seguido`, `visto_en_vivo`, `ofrecido_por_representante` o `descartado` (RN-055, SEG-003) | status, etapa | campo de `Seguimiento` |
+| Lo acercó | `origen` | Quién trajo el nombre del jugador: representante, DT, un conocido (SEG-003) | fuente (para esto), agente | campo de `Seguimiento` |
+| Notas del seguimiento | `notas` | Lo que el usuario anotó del jugador, solo visible para él (SEG-003) | comentarios, observaciones | campo de `Seguimiento` |
 | Comparación | `comparacion` | Vista de 2 o 3 jugadores lado a lado. No se guarda en el MVP | comparativa, versus | — |
 | Mejor / Peor | `mejor` / `peor` | Marca por métrica dentro de una comparación (RN-006) | ganador, perdedor | — |
 | Métricas ganadas | `metricas_ganadas` | Cantidad de métricas en las que un jugador es "Mejor" | — | — |

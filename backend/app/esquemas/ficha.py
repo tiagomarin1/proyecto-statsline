@@ -6,6 +6,7 @@ from enum import StrEnum
 from pydantic import BaseModel
 
 from app.esquemas.busqueda import LigaResumen, Percentiles
+from app.esquemas.seguimiento import DatosSeguimiento
 from app.modelos.enums import Posicion
 
 FUENTE_VALOR_MERCADO = "Transfermarkt"
@@ -25,7 +26,7 @@ class Metricas(BaseModel):
 
 
 class PromediosPosicion(BaseModel):
-    """RN-015: promedio de cada métrica entre los jugadores de la misma posición."""
+    """RN-015: promedio de cada métrica entre los jugadores de la misma posición y liga."""
 
     partidos_jugados: float | None
     minutos_jugados: float | None
@@ -100,3 +101,5 @@ class FichaJugador(BaseModel):
     # null = la trayectoria nunca se sincronizó (RN-008); si no, el club actual va primero (RN-032)
     trayectoria: list[ClubEnTrayectoria] | None
     percentiles: Percentiles  # JUG-007, RN-051
+    # SEG-003: lo que el usuario anotó de este jugador; null si no está en su lista
+    seguimiento: DatosSeguimiento | None = None

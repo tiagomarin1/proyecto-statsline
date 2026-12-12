@@ -6,7 +6,9 @@ import Esqueleto from '../componentes/Esqueleto';
 import InfoMetrica from '../componentes/InfoMetrica';
 import ProgresoFlujo from '../componentes/ProgresoFlujo';
 import Trayectoria from '../componentes/Trayectoria';
+import NotasSeguimiento from '../componentes/NotasSeguimiento';
 import { useAvisar } from '../contexto/AvisosContext';
+import { useSesion } from '../contexto/SesionContext';
 import { ErrorApi } from '../servicios/api';
 import { obtenerFicha } from '../servicios/jugadores';
 import { alternarSeguimiento } from '../servicios/seguimiento';
@@ -14,22 +16,10 @@ import type { FichaJugador, MetricaPercentil, Metricas, Posicion } from '../tipo
 import AvatarJugador from '../componentes/AvatarJugador';
 import { formatearEur, POSICIONES } from '../utilidades/formato';
 import { resumenDeFicha } from '../utilidades/jugador';
+import { METRICAS_FICHA as METRICAS } from '../utilidades/metricasFicha';
 import { diferenciaConPromedio } from '../utilidades/promedio';
 import { bandaPercentil, textoPercentil } from '../utilidades/percentiles';
 import { usePantallaChica } from '../utilidades/pantalla';
-
-/** UI-023: `decimales` fija cuántos lleva el valor, su promedio y la diferencia ("7,50", "2,0",
- *  minutos sin decimales). */
-const METRICAS: { clave: keyof Metricas; label: string; sufijo?: string; decimales?: number }[] = [
-  { clave: 'partidos_jugados', label: 'Partidos jugados' },
-  { clave: 'minutos_jugados', label: 'Minutos jugados', decimales: 0 },
-  { clave: 'goles', label: 'Goles' },
-  { clave: 'asistencias', label: 'Asistencias' },
-  { clave: 'pases_precision_pct', label: '% pases completados', sufijo: '%' },
-  { clave: 'duelos_ganados_pct', label: 'Duelos ganados', sufijo: '%' },
-  { clave: 'recuperaciones_por_partido', label: 'Recuperaciones por partido', decimales: 1 },
-  { clave: 'rating', label: 'Rating', decimales: 2 },
-];
 
 const ICONO = { cumple: '✓', no_cumple: '×', sin_dato: '?' } as const;
 const CLASE = { cumple: 'ok', no_cumple: 'no', sin_dato: 'na' } as const;
@@ -77,6 +67,8 @@ export default function Ficha() {
   const chica = usePantallaChica();
   const [pestana, setPestana] = useState<'metricas' | 'coincidencia' | 'trayectoria'>('metricas');
   const avisar = useAvisar();
+  const { usuario } = useSesion();
+  const [generandoPdf, setGenerandoPdf] = useState(false);
   const [ficha, setFicha] = useState<FichaJugador | null>(null);
   const [error, setError] = useState('');
 
@@ -98,9 +90,35 @@ export default function Ficha() {
     if (!ficha) return;
     try {
       avisar(await alternarSeguimiento(ficha));
-      setFicha({ ...ficha, en_seguimiento: !ficha.en_seguimiento });
+      // SEG-003: al guardarlo arranca "Seguido" y vacío; al sacarlo, sus notas se van (RN-026)
+      setFicha({
+        ...ficha,
+        en_seguimiento: !ficha.en_seguimiento,
+        seguimiento: ficha.en_seguimiento
+          ? null
+          : { estado: 'seguido', origen: null, notas: null, video_url: null, actualizado_en: null },
+      });
     } catch {
       avisar('No se pudo actualizar la lista de seguimiento.');
+    }
+  }
+
+  /** JUG-009: PDF de una hoja para la comisión. jsPDF se carga recién acá. */
+  async function descargarPdf() {
+    if (!ficha) return;
+    setGenerandoPdf(true);
+    try {
+      const [{ armarContenidoFicha }, { descargarPdfFicha }] = await Promise.all([
+        import('../utilidades/pdfFicha'),
+        import('../servicios/pdf'),
+      ]);
+      await descargarPdfFicha(
+        armarContenidoFicha({ ficha, club: usuario?.club, fecha: new Date() }),
+      );
+    } catch {
+      avisar('No se pudo generar el PDF. Probá de nuevo.');
+    } finally {
+      setGenerandoPdf(false);
     }
   }
 
@@ -160,12 +178,19 @@ export default function Ficha() {
                 )}
                 <span className="chip">{ficha.equipo}</span>
                 <span className="chip">{ficha.liga.nombre}</span>
+                {/* UI-025: de qué temporada son los datos */}
+                <span className="chip">Temporada {ficha.temporada}</span>
                 {ficha.edad !== null && <span className="chip">{ficha.edad} años</span>}
                 {ficha.nacionalidad && <span className="chip">{ficha.nacionalidad}</span>}
                 {ficha.liga.cobertura === 'basica' && (
                   <span className="chip chip--warn">Datos básicos</span>
                 )}
               </div>
+              {ficha.liga.cobertura === 'basica' && (
+                <p className="ficha__aviso-basico">
+                  Datos básicos: esta liga publica solo minutos, partidos y goles.
+                </p>
+              )}
             </div>
           </div>
           <div className="ficha__right">
@@ -190,6 +215,14 @@ export default function Ficha() {
               }
             >
               Comparar con…
+            </button>
+            <button
+              className="btn btn--sm btn--ghost"
+              type="button"
+              onClick={descargarPdf}
+              disabled={generandoPdf}
+            >
+              {generandoPdf ? 'Generando…' : 'Descargar PDF'}
             </button>
             <button
               className={`btn btn--sm ${ficha.en_seguimiento ? 'btn--ghost' : 'btn--primary'}`}
@@ -333,6 +366,18 @@ export default function Ficha() {
           )}
 
           <div className="ficha__lateral">
+            {/* SEG-003: lo que anoté de este jugador, si está en mi lista */}
+            {ficha.seguimiento && (
+              <section className="card ficha__notas" aria-labelledby="titulo-notas">
+                <h3 id="titulo-notas">Tus notas</h3>
+                <NotasSeguimiento
+                  jugadorId={ficha.id}
+                  nombre={ficha.nombre_completo}
+                  datos={ficha.seguimiento}
+                  onGuardado={(d) => setFicha({ ...ficha, seguimiento: d })}
+                />
+              </section>
+            )}
             {coincidencia && ver('coincidencia') && (
               <section className="card match">
                 <h3>Coincidencia con tu búsqueda</h3>
