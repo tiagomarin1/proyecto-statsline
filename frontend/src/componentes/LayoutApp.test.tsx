@@ -394,7 +394,8 @@ describe('UI-006: pie de página', () => {
     const links = within(pie).getByRole('navigation', { name: 'Enlaces del pie' });
     expect(within(links).getByRole('link', { name: 'Términos' })).toBeInTheDocument();
     expect(within(links).getByRole('link', { name: /WhatsApp/ })).toBeInTheDocument();
-    expect(within(pie).getByText('Equipo 04 · UADE')).toHaveClass('foot__equipo');
+    // UI-021: el pie ya no nombra al equipo de la facultad
+    expect(within(pie).queryByText(/Equipo 04|UADE/)).toBeNull();
     expect(container.querySelector('.foot__in')).not.toBeNull();
   });
 });

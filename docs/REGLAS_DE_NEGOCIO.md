@@ -136,6 +136,7 @@ un jugador sin el dato no compite en esa fila
 metricas_ganadas[jugador] = cantidad de filas en las que es "Mejor"
 ```
 
+- **Etiquetas en la interfaz (decisión del PO, 12/12/2026):** el "Mejor" se muestra como **"Líder"**, en verde. El "Peor" se sigue calculando (colorea la barra, RN-037) pero **no lleva etiqueta de texto**: decir "Peor" a quien jugó menos minutos era brusco para un cuerpo técnico.
 - El **valor de mercado no compite.** Se muestra aparte: en la cabecera de cada jugador y en el resumen final de la comparación (CMP-007). Si un jugador no tiene valor, dice "Dato no disponible" (RN-008).
 - **Desde el 27/11/2026 (decisión del equipo) la interfaz ya no muestra la diferencia de valor ni quién es el más barato.** La API sigue devolviendo `diferencia_valor_eur` (máximo − mínimo entre los que tienen valor, null si tienen valor menos de 2) y `mas_barato_id`, pero no se usan en pantalla ni en el PDF.
 - En el resumen final, cada jugador muestra en qué métricas es "Mejor": "Gana en 3 de 8: Minutos jugados, Goles, Asistencias", o "No gana ninguna métrica".
@@ -666,6 +667,25 @@ Usada en: JUG-007, UI-019.
 **Ejemplo:** rating 90, pases 80, duelos 40, recuperaciones 20 → fortalezas: rating y % de pases; debilidad: recuperaciones.
 
 Usada en: UI-019.
+
+### RN-053 Métricas de la tarjeta según la posición (aprobada por el PO el 12/12/2026)
+
+La tarjeta de Buscar muestra 4 métricas, elegidas según la posición del jugador:
+
+| Posición | Métricas, en este orden |
+|---|---|
+| Delantero | Goles, asistencias, % duelos, minutos |
+| Mediocampista | % pases, recuperaciones por partido, % duelos, asistencias |
+| Defensor | % duelos, recuperaciones por partido, % pases, minutos |
+| Arquero | Minutos, partidos, rating, % pases (las fuentes no traen atajadas) |
+| Sin posición | Minutos, % pases, % duelos, recuperaciones por partido (como antes) |
+
+- Las métricas con percentil (RN-051) llevan su barra con color; goles, asistencias, minutos y partidos se ven como número.
+- El valor de mercado y el rating siguen arriba en todas las tarjetas.
+
+**Ejemplo:** Sebastián Villa (delantero): goles 0, asistencias 5, % duelos 55 %, minutos 1.142. Un arquero ya no muestra % duelos ni recuperaciones.
+
+Usada en: JUG-008.
 
 ---
 

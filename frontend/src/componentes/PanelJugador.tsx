@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-import type { JugadorResumen, MetricaPercentil } from '../tipos/api';
+import { obtenerFicha } from '../servicios/jugadores';
+import type { FichaJugador, JugadorResumen, Metricas, MetricaPercentil } from '../tipos/api';
 import { POSICIONES } from '../utilidades/formato';
+import { diferenciaConPromedio } from '../utilidades/promedio';
 import {
   bandaPercentil,
   fortalezasYDebilidad,
@@ -26,7 +28,16 @@ interface Props {
 /** RN-051: con menos de 450 minutos no se compara con su liga. */
 const MINUTOS_MIN_PERCENTIL = 450;
 
-const SUFIJOS: Partial<Record<MetricaPercentil, string>> = {
+/** UI-020: las métricas del panel: las de percentil (RN-051) más goles y asistencias. */
+type MetricaPanel = MetricaPercentil | 'goles' | 'asistencias';
+const METRICAS_PANEL: MetricaPanel[] = [...ORDEN_METRICAS, 'goles', 'asistencias'];
+const NOMBRES_PANEL: Record<MetricaPanel, string> = {
+  ...NOMBRES_METRICA,
+  goles: 'Goles',
+  asistencias: 'Asistencias',
+};
+
+const SUFIJOS: Partial<Record<MetricaPanel, string>> = {
   pases_precision_pct: '%',
   duelos_ganados_pct: '%',
 };
@@ -53,7 +64,23 @@ export default function PanelJugador({
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => panel.current?.focus(), []);
 
-  const { fortalezas, debilidad } = fortalezasYDebilidad(j.percentiles);
+  // UI-020: la ficha trae goles, asistencias y los promedios de la posición. Si falla, quedan los
+  // datos del resultado.
+  const [ficha, setFicha] = useState<FichaJugador | null>(null);
+  useEffect(() => {
+    let vigente = true;
+    obtenerFicha(String(j.id), new URLSearchParams())
+      .then((f) => vigente && setFicha(f))
+      .catch(() => undefined);
+    return () => {
+      vigente = false;
+    };
+  }, [j.id]);
+
+  const percentiles = ficha?.percentiles ?? j.percentiles;
+  const valorDe = (m: MetricaPanel): number | null =>
+    ficha ? ficha.metricas[m as keyof Metricas] : (j[m] ?? null);
+  const { fortalezas, debilidad } = fortalezasYDebilidad(percentiles);
   const sinComparar = (j.minutos_jugados ?? 0) < MINUTOS_MIN_PERCENTIL;
   const idTitulo = `panel-jugador-${j.id}`;
 
@@ -96,29 +123,37 @@ export default function PanelJugador({
             <p className="panelj__aviso">Jugó menos de 450 minutos: no se compara con su liga.</p>
           )}
           <dl className="panelj__metricas">
-            {ORDEN_METRICAS.map((m) => {
-              const percentil = j.percentiles?.[m] ?? null;
+            {METRICAS_PANEL.map((m) => {
+              const valor = valorDe(m);
+              const percentil = (percentiles?.[m as MetricaPercentil] ?? null) as number | null;
               const banda = bandaPercentil(percentil);
+              const promedio = ficha?.promedios_posicion[m as keyof Metricas] ?? null;
+              // Sin percentil, el contexto es el promedio de la posición (como en la ficha)
+              const dif =
+                percentil === null && valor !== null
+                  ? diferenciaConPromedio(valor, promedio, SUFIJOS[m] === '%')
+                  : null;
               return (
                 <div key={m} className="panelj__m">
-                  <dt>{NOMBRES_METRICA[m]}</dt>
+                  <dt>{NOMBRES_PANEL[m]}</dt>
                   <dd>
                     <b>
                       <Dato
-                        valor={j[m]}
+                        valor={valor}
                         sufijo={SUFIJOS[m]}
                         decimales={m === 'recuperaciones_por_partido' ? 1 : undefined}
                       />
                     </b>
-                    {percentil !== null && banda !== null ? (
+                    {percentil !== null && banda !== null && (
                       <span
                         className={`mitem__pct mitem__pct--${banda}`}
                         title={textoPercentil(percentil, j.posicion, j.liga.nombre)}
                       >
                         Percentil {percentil} · {banda}
                       </span>
-                    ) : (
-                      <span className="panelj__sinp">Sin percentil</span>
+                    )}
+                    {dif && (
+                      <span className={`mitem__dif mitem__dif--${dif.clase}`}>{dif.texto}</span>
                     )}
                   </dd>
                   {percentil !== null && (

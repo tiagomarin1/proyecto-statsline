@@ -87,6 +87,9 @@ function resumenDePerfil(perfil: PerfilBusqueda, ligas: Liga[]) {
 }
 
 /** Los filtros viven en la URL: se pueden compartir y sobreviven al "volver" desde la ficha. */
+/** UI-021: cuántas tarjetas de espera se ven mientras llega la primera página. */
+const TARJETAS_DE_ESPERA = 6;
+
 export default function Buscar() {
   const [params, setParams] = useSearchParams();
   const navegar = useNavigate();
@@ -417,6 +420,22 @@ export default function Buscar() {
               <div className="alert" role="alert">
                 <span className="alert__i">!</span>
                 <span>{error}</span>
+              </div>
+            )}
+
+            {/* UI-021: en la primera carga no hay resultados anteriores que atenuar */}
+            {!respuesta && cargando && !error && (
+              <div className="pgrid">
+                <p className="sr-only" role="status">
+                  Buscando jugadores…
+                </p>
+                {Array.from({ length: TARJETAS_DE_ESPERA }, (_, i) => (
+                  <div key={i} className="pcard pcard--esperando" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                ))}
               </div>
             )}
 

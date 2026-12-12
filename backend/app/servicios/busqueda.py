@@ -31,11 +31,10 @@ from app.servicios.estadistica_vigente import (
     DECIMALES_PORCENTAJE,
     DECIMALES_RATING,
     DECIMALES_RECUPERACIONES,
-    columnas_percentil,
+    SIN_PERCENTILES,
     consulta_estadistica_vigente,
-    consulta_percentiles,
     duelos_ganados_pct,
-    percentiles_de_fila,
+    percentiles_por_jugador,
     recuperaciones_por_partido,
     redondear,
 )
@@ -76,7 +75,6 @@ ORDENES = {
 def consulta_base(usuario_id: int) -> Select:
     """Un jugador por fila, con su estadística vigente (RN-017) y las métricas de RN-018."""
     vigente = consulta_estadistica_vigente()
-    percentiles = consulta_percentiles()  # JUG-007, RN-051
     en_seguimiento = exists().where(
         Seguimiento.usuario_id == usuario_id, Seguimiento.jugador_id == Jugador.id
     )
@@ -92,6 +90,9 @@ def consulta_base(usuario_id: int) -> Select:
             vigente.c.posicion,
             vigente.c.temporada,
             vigente.c.minutos_jugados,
+            vigente.c.partidos_jugados,
+            vigente.c.goles,
+            vigente.c.asistencias,
             vigente.c.pases_precision_pct,
             vigente.c.rating,
             duelos_ganados_pct(vigente).label("duelos_ganados_pct"),
@@ -101,12 +102,10 @@ def consulta_base(usuario_id: int) -> Select:
             Liga.cobertura.label("liga_cobertura"),
             Equipo.nombre.label("equipo"),
             en_seguimiento.label("en_seguimiento"),
-            *columnas_percentil(percentiles),
         )
         .join(vigente, vigente.c.jugador_id == Jugador.id)
         .join(Liga, Liga.id == vigente.c.liga_id)
         .join(Equipo, Equipo.id == vigente.c.equipo_id)
-        .outerjoin(percentiles, percentiles.c.jugador_id == Jugador.id)
     )
 
 
@@ -189,8 +188,19 @@ def elegir_sugerencia(cantidades: dict[str, int]) -> Sugerencia | None:
     return Sugerencia(filtro=filtro, etiqueta=FILTROS_PARA_RELAJAR[filtro], cantidad=cantidad)
 
 
-def a_jugador_resumen(fila: RowMapping, hoy: date) -> JugadorResumen:
-    """Fila de consulta_base → JugadorResumen. También la usa la lista de seguimiento."""
+def a_resumenes(session: Session, filas: list[RowMapping], hoy: date) -> list[JugadorResumen]:
+    """Filas de consulta_base → JugadorResumen, con sus percentiles (RN-051) calculados en una sola
+    consulta para toda la página (UI-021). También la usa la lista de seguimiento."""
+    percentiles = percentiles_por_jugador(session, filas)
+    return [
+        a_jugador_resumen(fila, hoy, percentiles.get(fila["id"], SIN_PERCENTILES)) for fila in filas
+    ]
+
+
+def a_jugador_resumen(
+    fila: RowMapping, hoy: date, percentiles: dict[str, int | None]
+) -> JugadorResumen:
+    """Fila de consulta_base y sus percentiles → JugadorResumen."""
     return JugadorResumen(
         id=fila["id"],
         nombre=fila["nombre"],
@@ -204,6 +214,9 @@ def a_jugador_resumen(fila: RowMapping, hoy: date) -> JugadorResumen:
         ),
         temporada=fila["temporada"],
         minutos_jugados=fila["minutos_jugados"],
+        partidos_jugados=fila["partidos_jugados"],
+        goles=fila["goles"],
+        asistencias=fila["asistencias"],
         pases_precision_pct=redondear(fila["pases_precision_pct"], DECIMALES_PORCENTAJE),
         duelos_ganados_pct=redondear(fila["duelos_ganados_pct"], DECIMALES_PORCENTAJE),
         recuperaciones_por_partido=redondear(
@@ -212,7 +225,7 @@ def a_jugador_resumen(fila: RowMapping, hoy: date) -> JugadorResumen:
         rating=redondear(fila["rating"], DECIMALES_RATING),
         valor_mercado_eur=fila["valor_mercado_eur"],
         en_seguimiento=fila["en_seguimiento"],
-        percentiles=Percentiles(**percentiles_de_fila(fila)),
+        percentiles=Percentiles(**percentiles),
     )
 
 
@@ -248,7 +261,7 @@ def buscar_jugadores(
     excluidos = con_dato_faltante(sin_minimos, filtros)
 
     return RespuestaBusqueda(
-        resultados=[a_jugador_resumen(fila, hoy) for fila in filas],
+        resultados=a_resumenes(session, filas, hoy),
         total=total,
         pagina=filtros.pagina,
         tamano=filtros.tamano,

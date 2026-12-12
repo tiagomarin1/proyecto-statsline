@@ -182,7 +182,8 @@ export function HeroLinea({ conSesion, destino }: Props) {
           <p {...clase('hero__etiqueta', 0)}>Para clubes del fútbol argentino</p>
           <TituloEscrito animar={entrada !== null} onTerminar={() => setEntrada('listo')} />
           <p {...clase('hero__lead', 1)}>
-            Compará jugadores por rendimiento y presupuesto, sin necesidad de un analista de datos.
+            Compará jugadores por rendimiento y presupuesto, pensado para cuerpos técnicos y
+            secretarías deportivas.
           </p>
           <div {...clase('hero__cta', 2)}>
             <Link className="btn btn--oro btn--lg" to={destino}>

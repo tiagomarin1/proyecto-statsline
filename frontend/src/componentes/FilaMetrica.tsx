@@ -96,7 +96,7 @@ export default function FilaMetrica({
               : null;
           const etiqueta = `${j.nombre}, ${fila.etiqueta}, ${
             v === null ? 'Dato no disponible' : formatearNumero(v)
-          }${esMejor ? ', Mejor' : esPeor ? ', Peor' : ''}`;
+          }${esMejor ? ', Líder' : ''}`;
           const abierto = activo === j.id;
           const clases = [
             'fila-cmp',
@@ -129,11 +129,8 @@ export default function FilaMetrica({
               >
                 <span className="fila-cmp__nombre">{j.nombre}</span>
                 <span className="fila-cmp__valor">
-                  {(esMejor || esPeor) && (
-                    <span className={`fila-cmp__tag fila-cmp__tag--${esMejor ? 'mejor' : 'peor'}`}>
-                      {esMejor ? 'Mejor' : 'Peor'}
-                    </span>
-                  )}
+                  {/* RN-006 (12/12/2026): solo el líder lleva etiqueta; el más bajo, solo el color */}
+                  {esMejor && <span className="fila-cmp__tag fila-cmp__tag--mejor">Líder</span>}
                   <b className="fila-cmp__num">
                     <Dato valor={v === null ? null : valorAnimado(v, progreso)} />
                   </b>

@@ -2,6 +2,11 @@ import { Link } from 'react-router-dom';
 
 import type { JugadorResumen, MetricaPercentil } from '../tipos/api';
 import { formatearEur, POSICIONES } from '../utilidades/formato';
+import {
+  FORMATO_METRICA,
+  metricasDeLaTarjeta,
+  tienePercentil,
+} from '../utilidades/metricasTarjeta';
 import { bandaPercentil, textoPercentil } from '../utilidades/percentiles';
 import AvatarJugador from './AvatarJugador';
 import Dato from './Dato';
@@ -148,21 +153,28 @@ export default function TarjetaJugador({
         </div>
       </div>
 
+      {/* JUG-008: las 4 métricas dependen de la posición (RN-053) */}
       <dl className="pcard__mx">
-        <div className="pcard__m">
-          <dt>Minutos</dt>
-          <dd>
-            <Dato valor={j.minutos_jugados} />
-          </dd>
-        </div>
-        <Metrica jugador={j} metrica="pases_precision_pct" etiqueta="% pases" sufijo="%" />
-        <Metrica jugador={j} metrica="duelos_ganados_pct" etiqueta="% duelos" sufijo="%" />
-        <Metrica
-          jugador={j}
-          metrica="recuperaciones_por_partido"
-          etiqueta="Recup. por partido"
-          decimales={1}
-        />
+        {metricasDeLaTarjeta(j.posicion).map((m) => {
+          const { etiqueta, sufijo, decimales } = FORMATO_METRICA[m];
+          return tienePercentil(m) ? (
+            <Metrica
+              key={m}
+              jugador={j}
+              metrica={m}
+              etiqueta={etiqueta}
+              sufijo={sufijo}
+              decimales={decimales}
+            />
+          ) : (
+            <div key={m} className="pcard__m" data-metrica={m}>
+              <dt>{etiqueta}</dt>
+              <dd>
+                <Dato valor={j[m] ?? null} />
+              </dd>
+            </div>
+          );
+        })}
       </dl>
 
       <footer className="pcard__foot">

@@ -1,8 +1,16 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
-import type { JugadorResumen } from '../tipos/api';
+import { obtenerFicha } from '../servicios/jugadores';
+import type { FichaJugador, JugadorResumen } from '../tipos/api';
 import PanelJugador from './PanelJugador';
+
+vi.mock('../servicios/jugadores', () => ({ obtenerFicha: vi.fn() }));
+const fichaMock = vi.mocked(obtenerFicha);
+// Por defecto la ficha no llega: el panel usa los datos del resultado
+beforeEach(() => {
+  fichaMock.mockReturnValue(new Promise(() => {}));
+});
 
 const JUGADOR: JugadorResumen = {
   id: 7,
@@ -114,5 +122,61 @@ describe('UI-019: panel lateral del jugador', () => {
     expect(props.onAlternarSeleccion).toHaveBeenCalledWith(JUGADOR);
     fireEvent.click(screen.getByRole('button', { name: 'Guardar en la lista de seguimiento' }));
     expect(props.onAlternarSeguimiento).toHaveBeenCalledWith(JUGADOR);
+  });
+});
+
+describe('UI-020: el panel trae la ficha', () => {
+  const SIN_PERCENTILES = {
+    rating: null,
+    pases_precision_pct: null,
+    duelos_ganados_pct: null,
+    recuperaciones_por_partido: null,
+  };
+  const FICHA = {
+    id: 7,
+    metricas: {
+      partidos_jugados: 20,
+      minutos_jugados: 2410,
+      goles: 3,
+      asistencias: 2,
+      pases_precision_pct: 77,
+      duelos_ganados_pct: 61.5,
+      recuperaciones_por_partido: 2.6,
+      rating: 6.45,
+    },
+    promedios_posicion: {
+      partidos_jugados: 15,
+      minutos_jugados: 1200,
+      goles: 1,
+      asistencias: 2,
+      pases_precision_pct: 68,
+      duelos_ganados_pct: 60,
+      recuperaciones_por_partido: 2.6,
+      rating: 6.5,
+    },
+    percentiles: SIN_PERCENTILES,
+  } as unknown as FichaJugador;
+
+  it('test_ui_020_sin_percentil_compara_contra_el_promedio', async () => {
+    fichaMock.mockResolvedValue(FICHA);
+    ver({ ...JUGADOR, percentiles: SIN_PERCENTILES });
+    expect(await screen.findByText('+9 pts sobre el promedio')).toBeInTheDocument();
+    expect(screen.queryByText('Sin percentil')).toBeNull();
+    expect(fichaMock).toHaveBeenCalledWith('7', expect.any(URLSearchParams));
+  });
+
+  it('test_ui_020_suma_goles_y_asistencias', async () => {
+    fichaMock.mockResolvedValue(FICHA);
+    ver();
+    const panel = screen.getByRole('dialog');
+    expect(await within(panel).findByText('Goles')).toBeInTheDocument();
+    expect(within(panel).getByText('Asistencias')).toBeInTheDocument();
+    expect(within(panel).getByText('+2 sobre el promedio')).toBeInTheDocument();
+  });
+
+  it('test_ui_020_si_la_ficha_falla_quedan_los_datos_del_resultado', async () => {
+    fichaMock.mockRejectedValue(new Error('caída'));
+    ver();
+    expect(await screen.findByText('Percentil 90 · alto')).toBeInTheDocument();
   });
 });

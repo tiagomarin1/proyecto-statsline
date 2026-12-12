@@ -98,7 +98,8 @@ describe('UI-010: tarjeta de jugador', () => {
   it('los porcentajes llevan una barra que muestra el valor', () => {
     const { container } = ver();
     const barras = [...container.querySelectorAll<HTMLElement>('.pcard__barra i')];
-    expect(barras.map((b) => b.style.width)).toEqual(['72%', '61.5%']);
+    // RN-053: en un defensor van primero % duelos y después % pases
+    expect(barras.map((b) => b.style.width)).toEqual(['61.5%', '72%']);
     barras.forEach((b) =>
       expect(b.closest('.pcard__barra')).toHaveAttribute('aria-hidden', 'true'),
     );
@@ -113,8 +114,8 @@ describe('UI-010: tarjeta de jugador', () => {
     });
     expect(screen.getAllByText('Dato no disponible')).toHaveLength(3);
     expect(screen.queryByText('0')).toBeNull();
-    const barras = [...container.querySelectorAll<HTMLElement>('.pcard__barra i')];
-    expect(barras[0].style.width).toBe('0%');
+    const pases = container.querySelector('[data-metrica="pases_precision_pct"] .pcard__barra i');
+    expect((pases as HTMLElement).style.width).toBe('0%');
   });
 
   it('el chip "Datos básicos" aparece en ligas de cobertura básica', () => {
@@ -260,5 +261,55 @@ describe('UI-019: botón de vista rápida', () => {
   it('test_ui_019_sin_callback_no_hay_boton', () => {
     ver();
     expect(screen.queryByRole('button', { name: /Vista rápida/ })).toBeNull();
+  });
+});
+
+describe('JUG-008: métricas según la posición (RN-053)', () => {
+  const etiquetas = (container: HTMLElement) =>
+    [...container.querySelectorAll('.pcard__mx dt')].map((dt) => dt.textContent);
+
+  it('test_jug008_delantero', () => {
+    const { container } = ver({
+      ...JUGADOR,
+      posicion: 'delantero',
+      goles: 0,
+      asistencias: 5,
+      partidos_jugados: 14,
+    });
+    expect(etiquetas(container)).toEqual(['Goles', 'Asistencias', '% duelos', 'Minutos']);
+    expect(screen.getByText('5')).toBeInTheDocument();
+  });
+
+  it('test_jug008_arquero_sin_duelos_ni_recuperaciones', () => {
+    const { container } = ver({ ...JUGADOR, posicion: 'arquero', partidos_jugados: 30 });
+    expect(etiquetas(container)).toEqual(['Minutos', 'Partidos', 'Rating', '% pases']);
+  });
+
+  it('test_jug008_mediocampista_y_defensor', () => {
+    const { container, unmount } = ver({ ...JUGADOR, posicion: 'mediocampista', asistencias: 2 });
+    expect(etiquetas(container)).toEqual([
+      '% pases',
+      'Recup. por partido',
+      '% duelos',
+      'Asistencias',
+    ]);
+    unmount();
+    const defensor = ver(JUGADOR);
+    expect(etiquetas(defensor.container)).toEqual([
+      '% duelos',
+      'Recup. por partido',
+      '% pases',
+      'Minutos',
+    ]);
+  });
+
+  it('test_jug008_sin_posicion_como_antes', () => {
+    const { container } = ver({ ...JUGADOR, posicion: null });
+    expect(etiquetas(container)).toEqual(['Minutos', '% pases', '% duelos', 'Recup. por partido']);
+  });
+
+  it('test_jug008_dato_faltante', () => {
+    ver({ ...JUGADOR, posicion: 'delantero', goles: null, asistencias: undefined });
+    expect(screen.getAllByText('Dato no disponible').length).toBeGreaterThanOrEqual(2);
   });
 });

@@ -18,16 +18,19 @@ export function consultaDestacados(params: URLSearchParams): URLSearchParams | n
   return consulta;
 }
 
-/** RN-050 sin liga elegida: un pedido por liga, cada uno con su mejor jugador (tamaño 1). El
+/** RN-050 sin liga elegida: un pedido por liga con datos, cada uno con su mejor jugador (tamaño 1). El
  *  rating nunca se ordena mezclando ligas de fuentes distintas (RN-029). */
 export function consultasPorLiga(params: URLSearchParams, ligas: Liga[]): URLSearchParams[] {
-  return ligas.map((liga) => {
-    const conLiga = new URLSearchParams(params);
-    conLiga.set('liga_id', String(liga.id));
-    const consulta = consultaDestacados(conLiga)!;
-    consulta.set('tamano', '1');
-    return consulta;
-  });
+  // UI-021: una liga sin datos no tiene rating: no se le pide nada
+  return ligas
+    .filter((liga) => liga.cobertura !== 'sin_datos')
+    .map((liga) => {
+      const conLiga = new URLSearchParams(params);
+      conLiga.set('liga_id', String(liga.id));
+      const consulta = consultaDestacados(conLiga)!;
+      consulta.set('tamano', '1');
+      return consulta;
+    });
 }
 
 /** UI-016 sin liga: cada destacado es el mejor de su liga. */

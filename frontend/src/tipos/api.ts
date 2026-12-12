@@ -107,6 +107,10 @@ export interface JugadorResumen {
   foto_url?: string | null;
   /** JUG-007, RN-051: percentil en su liga y posición. Ausente si la API todavía no lo manda. */
   percentiles?: Percentiles;
+  /** JUG-008, RN-053: para la tarjeta según la posición. Ausentes si la API todavía no los manda. */
+  partidos_jugados?: number | null;
+  goles?: number | null;
+  asistencias?: number | null;
 }
 
 /** JUG-007: las métricas con percentil (RN-051). */

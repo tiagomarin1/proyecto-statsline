@@ -92,7 +92,7 @@ describe('CMP-002: contenido del PDF', () => {
     ]);
   });
 
-  it('métrica por métrica: valor, barra (RN-037) y Mejor/Peor escritos', () => {
+  it('métrica por métrica: valor, barra (RN-037) y Líder/Más bajo escritos', () => {
     const c = armarContenidoPdf({ ...base, comparacion: DOS });
     expect(c.metricas.map((m) => m.etiqueta)).toEqual([
       'Minutos jugados',
@@ -101,14 +101,14 @@ describe('CMP-002: contenido del PDF', () => {
       'Rating',
     ]);
     expect(c.metricas[0].filas).toEqual([
-      { nombre: 'Santiago Arias Naranjo', valor: '1.572', pct: 70.1, marca: 'Peor' },
-      { nombre: 'Lisandro Magallán', valor: '2.243', pct: 100, marca: 'Mejor' },
+      { nombre: 'Santiago Arias Naranjo', valor: '1.572', pct: 70.1, marca: 'Más bajo' },
+      { nombre: 'Lisandro Magallán', valor: '2.243', pct: 100, marca: 'Líder' },
     ]);
     expect(c.metricas[1].filas[0]).toMatchObject({ valor: '74', pct: 74 });
-    expect(c.metricas[3].filas[0]).toMatchObject({ valor: '6,69', pct: 66.9, marca: 'Mejor' });
+    expect(c.metricas[3].filas[0]).toMatchObject({ valor: '6,69', pct: 66.9, marca: 'Líder' });
   });
 
-  it('dato faltante: "Dato no disponible", barra vacía, sin Mejor ni Peor (RN-008)', () => {
+  it('dato faltante: "Dato no disponible", barra vacía, sin Líder ni Más bajo (RN-008)', () => {
     const c = armarContenidoPdf({ ...base, comparacion: DOS });
     expect(c.metricas[2].filas[1]).toEqual({
       nombre: 'Lisandro Magallán',
