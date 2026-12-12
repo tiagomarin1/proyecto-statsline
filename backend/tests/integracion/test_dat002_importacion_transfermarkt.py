@@ -203,3 +203,42 @@ def test_dat002_si_el_archivo_falla_no_se_modifica_nada(session, tmp_path):
     assert session.scalars(
         select(Sincronizacion).where(Sincronizacion.origen == OrigenSincronizacion.transfermarkt)
     ).all() == [guardada]
+
+
+def test_dat002_mismo_apellido_cada_beltran_cruza_con_su_fila(session):
+    """Revisión del 12/12/2026: los € 9.000.000 de Santiago Beltrán son los de su propia fila."""
+    santiago = _jugador_con_nombre_completo(
+        session,
+        nombre="S. Beltrán",
+        nombre_pila="Santiago",
+        apellido="Beltrán",
+        fecha_nacimiento=date(2004, 10, 4),
+    )
+    lucas = _jugador_con_nombre_completo(
+        session,
+        nombre="L. Beltrán",
+        nombre_pila="Lucas",
+        apellido="Beltrán",
+        fecha_nacimiento=date(2001, 3, 29),
+    )
+
+    importar(session, MUESTRA)
+
+    santiago, lucas = _recargar(session, santiago), _recargar(session, lucas)
+    assert (santiago.id_transfermarkt, santiago.valor_mercado_eur) == (1138089, 9_000_000)
+    assert (lucas.id_transfermarkt, lucas.valor_mercado_eur) == (628366, 8_000_000)
+
+
+def test_dat002_un_beltran_con_otra_fecha_no_toma_el_valor_de_otro_beltran(session):
+    otro = _jugador_con_nombre_completo(
+        session,
+        nombre="S. Beltrán",
+        nombre_pila="Santiago",
+        apellido="Beltrán",
+        fecha_nacimiento=date(2001, 3, 29),
+    )
+
+    importar(session, MUESTRA)
+
+    otro = _recargar(session, otro)
+    assert (otro.id_transfermarkt, otro.valor_mercado_eur) == (None, None)

@@ -11,5 +11,7 @@
 | 441160 | Nicolás Castro | `market_value_in_eur` vacío: se cruza, pero queda sin valor |
 | 667375 | Juan Antonini | Coincidencia ambigua, junto con la fila siguiente |
 | 900000001 | Juan Antonini | **Armada a mano** (no existe en el dataset): copia de la anterior con otro `player_id` y otro valor, para el caso ambiguo |
+| 1138089 | Santiago Beltrán | Revisión del 12/12/2026: arquero de River, € 9.000.000 en el dataset. Sumada el 12/12/2026 |
+| 628366 | Lucas Beltrán | Mismo apellido y club que el anterior, € 8.000.000 y otra fecha de nacimiento: cada uno cruza con su fila. Sumada el 12/12/2026 |
 
 Los tests nunca descargan el dataset completo.
