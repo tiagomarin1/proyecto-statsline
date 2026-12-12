@@ -44,7 +44,7 @@ export const FORMATO_METRICA: Record<
   pases_precision_pct: { etiqueta: '% pases', sufijo: '%' },
   duelos_ganados_pct: { etiqueta: '% duelos', sufijo: '%' },
   recuperaciones_por_partido: { etiqueta: 'Recup. por partido', decimales: 1 },
-  rating: { etiqueta: 'Rating' },
+  rating: { etiqueta: 'Rating', decimales: 2 },
 };
 
 const CON_PERCENTIL: MetricaTarjeta[] = [

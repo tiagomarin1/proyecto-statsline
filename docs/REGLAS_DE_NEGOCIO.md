@@ -646,6 +646,19 @@ Usada en: JUG-004, UI-010, CMP-007 y CMP-002.
 
 Usada en: BUS-011.
 
+### RN-054 Destacados del ascenso en la pantalla de filtros (propuesta, 12/12/2026)
+
+> Pedido del PO (12/12/2026): que al entrar a Buscar no se vea solo el formulario, sino jugadores que se destacan en el ascenso. El criterio de abajo es la propuesta.
+
+- Se muestran en la pantalla de filtros de Buscar (antes de "Ver resultados"), sin depender de los filtros que se estén cargando.
+- **Ascenso:** todas las ligas del MVP menos la Liga Profesional. Las que no tienen datos (`cobertura = sin_datos`) no aportan.
+- De cada liga del ascenso, los **3 de mayor rating** con **al menos 900 minutos** en la temporada vigente, igual que RN-050. Nunca se ordenan ligas distintas entre sí (RN-029): cada grupo se elige dentro de su liga y se muestran en el orden del selector.
+- **Inferiores:** no entran. API-Football no trae datos de divisiones juveniles (fuera del alcance de datos).
+
+**Ejemplo:** Primera Nacional tiene a A (7,38, 1.900 min), B (7,20, 2.400 min), C (7,15, 950 min) y D (7,60, 600 min); Torneo Federal A tiene a E (7,35) y F (7,10); Primera B Metropolitana no tiene datos. Se muestran A, B y C (D queda afuera por minutos), y después E y F.
+
+Usada en: UI-023.
+
 ### RN-051 Percentil de una métrica (aprobada por el PO el 12/12/2026)
 
 - Dice qué porcentaje de los jugadores comparables tiene un valor **menor** en esa métrica. Se calcula para % de pases, % de duelos ganados, recuperaciones por partido y rating.
@@ -692,6 +705,7 @@ Usada en: JUG-008.
 ## Pendientes
 
 - **PO:** validar RN-052 **(propuesta)**: fortalezas y debilidad del panel lateral (UI-019).
+- **PO:** validar RN-054 **(propuesta)**: destacados del ascenso en la pantalla de filtros (UI-023): 3 por liga, 900 minutos.
 - **PO:** validar RN-050 **(propuesta)**: destacados de la búsqueda (BUS-011), con 3 jugadores y 900 minutos como mínimo.
 - ~~**PO:** validar RN-037 **(propuesta)**: lectura de las barras de la comparación (CMP-004).~~ Confirmada por el equipo el 27/11/2026 (CMP-007).
 - ~~**PO:** validar RN-035: búsqueda por nombre (BUS-010).~~ Cerrada como decisión del equipo, Cilento, 26/11/2026.

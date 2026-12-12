@@ -34,7 +34,9 @@ import {
 import {
   CANTIDAD_DESTACADOS,
   consultaDestacados,
+  consultasDelAscenso,
   consultasPorLiga,
+  etiquetasAscenso,
   etiquetasDestacados,
   etiquetasPorLiga,
   MINUTOS_MIN_DESTACADO,
@@ -100,6 +102,8 @@ export default function Buscar() {
   const [respuesta, setRespuesta] = useState<RespuestaBusqueda | null>(null);
   // BUS-011: los de mejor rendimiento de la búsqueda, arriba de los candidatos (RN-050)
   const [destacados, setDestacados] = useState<JugadorResumen[]>([]);
+  // UI-023: destacados del ascenso, en la pantalla de filtros (RN-054)
+  const [ascenso, setAscenso] = useState<JugadorResumen[]>([]);
   // UI-019: el jugador del panel lateral y el botón que lo abrió (para devolverle el foco)
   const [panel, setPanel] = useState<{ id: number; boton: HTMLButtonElement } | null>(null);
   const [cargando, setCargando] = useState(true);
@@ -200,6 +204,18 @@ export default function Buscar() {
     };
   }, [params, viendo, ligas]);
 
+  // UI-023: solo dependen de las ligas, así escribir un filtro no los vuelve a pedir (RN-054)
+  useEffect(() => {
+    if (viendo || ligas.length === 0) return;
+    let vigente = true;
+    Promise.all(consultasDelAscenso(ligas).map((c) => buscarDestacados(c).catch(() => [])))
+      .then((porLiga) => vigente && setAscenso(porLiga.flat()))
+      .catch(() => vigente && setAscenso([]));
+    return () => {
+      vigente = false;
+    };
+  }, [viendo, ligas]);
+
   /** Aplica los filtros que llegan y conserva el orden si sigue disponible (RN-029); siempre
    *  vuelve a la página 1. */
   function aplicarFiltros(filtros: Record<string, string>) {
@@ -280,6 +296,7 @@ export default function Buscar() {
         x.id === j.id ? { ...x, en_seguimiento: !x.en_seguimiento } : x;
       setRespuesta((r) => r && { ...r, resultados: r.resultados.map(alternado) });
       setDestacados((d) => d.map(alternado));
+      setAscenso((a) => a.map(alternado));
     } catch {
       avisar('No se pudo actualizar la lista de seguimiento.');
     }
@@ -318,7 +335,8 @@ export default function Buscar() {
   const candidatos = respuesta?.resultados.filter((j) => !idsDestacados.has(j.id)) ?? [];
   // UI-019: el jugador del panel se busca en lo que se ve, así refleja los cambios de seguimiento
   const jugadorPanel =
-    panel && [...destacados, ...(respuesta?.resultados ?? [])].find((j) => j.id === panel.id);
+    panel &&
+    [...destacados, ...ascenso, ...(respuesta?.resultados ?? [])].find((j) => j.id === panel.id);
   function abrirPanel(j: JugadorResumen, boton: HTMLButtonElement) {
     setPanel({ id: j.id, boton });
   }
@@ -328,6 +346,7 @@ export default function Buscar() {
   }
 
   const etiquetas = conLiga ? etiquetasDestacados(destacados) : etiquetasPorLiga(destacados);
+  const etiquetasAsc = etiquetasAscenso(ascenso);
   const filtrosDeLaBusqueda = new URLSearchParams(params);
   filtrosDeLaBusqueda.delete('ver');
   filtrosDeLaBusqueda.delete('pagina');
@@ -352,7 +371,7 @@ export default function Buscar() {
       {/* UI-016: en los resultados el paso actual es Elegir; Buscar vuelve a los filtros */}
       <ProgresoFlujo paso={viendo ? 2 : 1} volverA={`/buscar?${filtrosDeLaBusqueda}`} />
 
-      {!viendo ? (
+      {!viendo && (
         <BarraFiltros
           modo="filtros"
           params={params}
@@ -367,7 +386,35 @@ export default function Buscar() {
           errorPerfil={errorPerfil}
           camposInvalidos={camposInvalidos}
         />
-      ) : (
+      )}
+
+      {!viendo && ascenso.length > 0 && (
+        <section className="destacados destacados--ascenso" aria-labelledby="titulo-ascenso">
+          <div className="destacados__cab">
+            <h2 id="titulo-ascenso">Destacados del ascenso</h2>
+            <p>
+              Los 3 de mayor rating de cada liga del ascenso, con al menos {MINUTOS_MIN_DESTACADO}{' '}
+              minutos jugados.
+            </p>
+          </div>
+          <div className="pgrid">
+            {ascenso.map((j) => (
+              <TarjetaJugador
+                key={j.id}
+                jugador={j}
+                filtros=""
+                onAlternarSeguimiento={alternar}
+                seleccionado={seleccion.some((s) => s.id === j.id)}
+                onAlternarSeleccion={alternarSeleccion}
+                etiquetas={etiquetasAsc.get(j.id)}
+                onVistaRapida={abrirPanel}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {viendo && (
         <>
           <BarraFiltros
             modo="resumen"

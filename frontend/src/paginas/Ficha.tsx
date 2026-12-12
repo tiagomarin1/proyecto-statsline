@@ -18,15 +18,17 @@ import { diferenciaConPromedio } from '../utilidades/promedio';
 import { bandaPercentil, textoPercentil } from '../utilidades/percentiles';
 import { usePantallaChica } from '../utilidades/pantalla';
 
-const METRICAS: { clave: keyof Metricas; label: string; sufijo?: string }[] = [
+/** UI-023: `decimales` fija cuántos lleva el valor, su promedio y la diferencia ("7,50", "2,0",
+ *  minutos sin decimales). */
+const METRICAS: { clave: keyof Metricas; label: string; sufijo?: string; decimales?: number }[] = [
   { clave: 'partidos_jugados', label: 'Partidos jugados' },
-  { clave: 'minutos_jugados', label: 'Minutos jugados' },
+  { clave: 'minutos_jugados', label: 'Minutos jugados', decimales: 0 },
   { clave: 'goles', label: 'Goles' },
   { clave: 'asistencias', label: 'Asistencias' },
   { clave: 'pases_precision_pct', label: '% pases completados', sufijo: '%' },
   { clave: 'duelos_ganados_pct', label: 'Duelos ganados', sufijo: '%' },
-  { clave: 'recuperaciones_por_partido', label: 'Recuperaciones por partido' },
-  { clave: 'rating', label: 'Rating' },
+  { clave: 'recuperaciones_por_partido', label: 'Recuperaciones por partido', decimales: 1 },
+  { clave: 'rating', label: 'Rating', decimales: 2 },
 ];
 
 const ICONO = { cumple: '✓', no_cumple: '×', sin_dato: '?' } as const;
@@ -216,7 +218,7 @@ export default function Ficha() {
           <div className="ficha__kpi">
             <span>Rating</span>
             <b>
-              <Dato valor={metricas.rating} />
+              <Dato valor={metricas.rating} decimales={2} />
             </b>
           </div>
           <div className="ficha__kpi">
@@ -283,12 +285,17 @@ export default function Ficha() {
                     );
                   }
                   const tope = topeMetrica(m.clave, m.sufijo, valor, promedio);
-                  const dif = diferenciaConPromedio(valor, promedio, m.sufijo === '%');
+                  const dif = diferenciaConPromedio(
+                    valor,
+                    promedio,
+                    m.sufijo === '%',
+                    m.decimales ?? 2,
+                  );
                   return (
                     <div key={m.clave} className="mitem">
                       {etiqueta}
                       <b className="mitem__num">
-                        <Dato valor={valor} sufijo={m.sufijo} />
+                        <Dato valor={valor} sufijo={m.sufijo} decimales={m.decimales} />
                       </b>
                       <Percentil
                         percentil={percentilDe(m.clave)}
@@ -313,7 +320,8 @@ export default function Ficha() {
                         )}
                         {promedio !== null && (
                           <span>
-                            Promedio de la posición: <Dato valor={promedio} sufijo={m.sufijo} />
+                            Promedio de la posición:{' '}
+                            <Dato valor={promedio} sufijo={m.sufijo} decimales={m.decimales} />
                           </span>
                         )}
                       </p>
