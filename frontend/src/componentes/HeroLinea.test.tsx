@@ -50,7 +50,9 @@ describe('UI-003: hero de la home', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Fichá con datos, no a ojo.',
     );
-    expect(screen.getByText(/sin necesidad de un analista de datos/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/pensado para cuerpos técnicos y secretarías deportivas/),
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Empezar ahora/ })).toHaveAttribute(
       'href',
       '/registro',

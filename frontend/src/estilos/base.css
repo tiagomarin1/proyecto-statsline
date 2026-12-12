@@ -946,12 +946,10 @@ select.input::-ms-expand { display: none; }
 #root { min-height: 100vh; display: flex; flex-direction: column; }
 .main { flex: 1; }
 
-/* Barra: translúcida con blur al scrollear */
+/* Barra: opaca al scrollear, para que el contenido no se lea por detrás (UI-020) */
 .topbar { transition: background var(--dur-2) ease, box-shadow var(--dur-2) ease; }
 .topbar.is-scrolled {
-  background: rgba(22, 24, 29, .82);
-  backdrop-filter: saturate(160%) blur(12px);
-  -webkit-backdrop-filter: saturate(160%) blur(12px);
+  background: var(--sl-grafito);
   box-shadow: 0 6px 24px rgba(22, 24, 29, .25);
 }
 .logo { transition: opacity var(--dur-1) ease; }
@@ -1095,3 +1093,6 @@ select.input::-ms-expand { display: none; }
 @media (max-width: 1023px) {
 }
 .cmp__aviso { display: block; margin: 0 0 16px; padding: 10px 14px; border-radius: var(--radius, 10px); font-size: 14px; line-height: 1.4; white-space: normal; }
+/* UI-020: nota de método en gris, con ícono "i" */
+.cmp__aviso--info { display: flex; align-items: flex-start; gap: 10px; background: var(--surface-2); color: var(--fg-muted); border: 1px solid var(--line); }
+.cmp__aviso-i { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--fg-faint); color: var(--fg-faint); font: 700 11px var(--font-body); font-style: italic; }

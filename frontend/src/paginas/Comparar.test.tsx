@@ -131,7 +131,10 @@ describe('CMP-001: comparar jugadores', () => {
     compararMock.mockResolvedValue({ ...RESPUESTA, aviso_fuentes: AVISO });
     renderizarEn('/comparar?ids=1,2');
 
-    expect(await screen.findByText(AVISO)).toBeInTheDocument();
+    const aviso = await screen.findByText(AVISO);
+    // UI-020: es una nota gris con ícono, distinta del resumen
+    expect(aviso.closest('.cmp__aviso')).toHaveClass('cmp__aviso--info');
+    expect(aviso.closest('.cmp__aviso')).not.toHaveClass('chip--warn');
     // la comparación sigue ahí
     expect(screen.getByRole('region', { name: 'Resumen' })).toHaveTextContent('Gana en 2 de 2');
     // el aviso no nombra las fuentes
@@ -196,14 +199,14 @@ describe('CMP-004: barras interactivas', () => {
     fichaMock.mockReset();
   });
 
-  it('cada barra se alcanza con Tab y anuncia jugador, métrica, valor y Mejor', async () => {
+  it('cada barra se alcanza con Tab y anuncia jugador, métrica, valor y Líder', async () => {
     renderizarEn('/comparar?ids=1,2,3');
     const barra = await screen.findByRole('img', {
-      name: 'Ana Gómez, % pases completados, 87, Mejor',
+      name: 'Ana Gómez, % pases completados, 87, Líder',
     });
     expect(barra).toHaveAttribute('tabindex', '0');
     expect(
-      screen.getByRole('img', { name: 'Caro Díaz, % pases completados, 80, Peor' }),
+      screen.getByRole('img', { name: 'Caro Díaz, % pases completados, 80' }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('img', { name: 'Caro Díaz, Goles, Dato no disponible' }),
@@ -213,7 +216,7 @@ describe('CMP-004: barras interactivas', () => {
   it('al enfocar una barra el tooltip muestra el valor, las diferencias y el promedio; Escape lo cierra', async () => {
     renderizarEn('/comparar?ids=1,2,3');
     const barra = await screen.findByRole('img', {
-      name: 'Ana Gómez, % pases completados, 87, Mejor',
+      name: 'Ana Gómez, % pases completados, 87, Líder',
     });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Mostrar promedio de la posición' }));
     await screen.findAllByTestId('marca-promedio');
@@ -239,7 +242,7 @@ describe('CMP-004: barras interactivas', () => {
 
   it('la marca del promedio aparece cuando la ficha trae el promedio, y no si falla', async () => {
     const { unmount } = renderizarEn('/comparar?ids=1,2,3');
-    await screen.findByRole('img', { name: 'Ana Gómez, % pases completados, 87, Mejor' });
+    await screen.findByRole('img', { name: 'Ana Gómez, % pases completados, 87, Líder' });
     // apagada por defecto (CMP-006)
     expect(screen.queryByTestId('marca-promedio')).toBeNull();
     fireEvent.click(screen.getByRole('checkbox', { name: 'Mostrar promedio de la posición' }));
@@ -248,7 +251,7 @@ describe('CMP-004: barras interactivas', () => {
 
     fichaMock.mockRejectedValue(new Error('x'));
     renderizarEn('/comparar?ids=1,2,3');
-    await screen.findByRole('img', { name: 'Ana Gómez, % pases completados, 87, Mejor' });
+    await screen.findByRole('img', { name: 'Ana Gómez, % pases completados, 87, Líder' });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Mostrar promedio de la posición' }));
     expect(screen.queryByTestId('marca-promedio')).toBeNull();
   });
@@ -260,7 +263,7 @@ describe('CMP-004: barras interactivas', () => {
 
   it('"Solo diferencias grandes" oculta las filas parecidas (RN-037)', async () => {
     renderizarEn('/comparar?ids=1,2,3');
-    await screen.findByRole('img', { name: 'Ana Gómez, % pases completados, 87, Mejor' });
+    await screen.findByRole('img', { name: 'Ana Gómez, % pases completados, 87, Líder' });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Solo diferencias grandes' }));
     // 87/83/80 es 8 %: se oculta. 61/45/58 es 26 %: queda.
     expect(screen.queryByRole('img', { name: /% pases completados/ })).toBeNull();
@@ -269,7 +272,7 @@ describe('CMP-004: barras interactivas', () => {
 
   it('"Ocultar métricas sin datos" saca las filas donde falta un dato', async () => {
     renderizarEn('/comparar?ids=1,2,3');
-    await screen.findByRole('img', { name: 'Ana Gómez, % pases completados, 87, Mejor' });
+    await screen.findByRole('img', { name: 'Ana Gómez, % pases completados, 87, Líder' });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Ocultar métricas sin datos' }));
     expect(screen.queryByRole('img', { name: /Goles/ })).toBeNull();
     expect(screen.getAllByRole('img', { name: /% pases completados/ }).length).toBe(3);
@@ -277,7 +280,7 @@ describe('CMP-004: barras interactivas', () => {
 
   it('el grupo filtra las métricas y un filtro sin filas ofrece quitarlo', async () => {
     renderizarEn('/comparar?ids=1,2,3');
-    await screen.findByRole('img', { name: 'Ana Gómez, % pases completados, 87, Mejor' });
+    await screen.findByRole('img', { name: 'Ana Gómez, % pases completados, 87, Líder' });
     fireEvent.click(screen.getByRole('radio', { name: 'Ataque' }));
     expect(screen.queryByRole('img', { name: /% pases/ })).toBeNull();
     expect(screen.getAllByRole('img', { name: /Goles/ }).length).toBe(3);
@@ -291,7 +294,7 @@ describe('CMP-004: barras interactivas', () => {
 
   it('ocultar a un jugador recalcula el resumen y no deja menos de 2', async () => {
     renderizarEn('/comparar?ids=1,2,3');
-    await screen.findByRole('img', { name: 'Ana Gómez, % pases completados, 87, Mejor' });
+    await screen.findByRole('img', { name: 'Ana Gómez, % pases completados, 87, Líder' });
     fireEvent.click(screen.getByRole('button', { name: 'Editar jugadores' }));
     const interruptorA = screen.getByRole('switch', { name: 'Mostrar a Ana Gómez' });
     expect(interruptorA).toBeChecked();
@@ -329,20 +332,20 @@ describe('CMP-004: barras interactivas', () => {
       ],
     });
     renderizarEn('/comparar?ids=1,2,3');
-    await screen.findByRole('img', { name: 'Ana Gómez, % pases completados, 87, Mejor' });
+    await screen.findByRole('img', { name: 'Ana Gómez, % pases completados, 87, Líder' });
     fireEvent.click(screen.getByRole('radio', { name: 'Radar' }));
     expect(screen.getByRole('img', { name: /Radar de perfil/ })).toBeInTheDocument();
     expect(screen.queryByRole('img', { name: /% pases completados, 87/ })).toBeNull();
     fireEvent.click(screen.getByRole('radio', { name: 'Barras' }));
     expect(
-      screen.getByRole('img', { name: 'Ana Gómez, % pases completados, 87, Mejor' }),
+      screen.getByRole('img', { name: 'Ana Gómez, % pases completados, 87, Líder' }),
     ).toBeInTheDocument();
   });
 
   it('resalta una métrica y atenúa las demás al pasar por encima', async () => {
     renderizarEn('/comparar?ids=1,2,3');
     const barra = await screen.findByRole('img', {
-      name: 'Ana Gómez, % pases completados, 87, Mejor',
+      name: 'Ana Gómez, % pases completados, 87, Líder',
     });
     fireEvent.mouseEnter(barra.closest('.mrow') as Element);
     const filas = document.querySelectorAll('.mrow');
@@ -352,7 +355,7 @@ describe('CMP-004: barras interactivas', () => {
 
   it('resalta a un jugador y atenúa a los otros al pasar por su nombre', async () => {
     renderizarEn('/comparar?ids=1,2,3');
-    await screen.findByRole('img', { name: 'Ana Gómez, % pases completados, 87, Mejor' });
+    await screen.findByRole('img', { name: 'Ana Gómez, % pases completados, 87, Líder' });
     fireEvent.mouseEnter(
       screen.getByRole('heading', { name: 'Ana Gómez' }).closest('article') as Element,
     );
@@ -360,7 +363,7 @@ describe('CMP-004: barras interactivas', () => {
       'is-dim',
     );
     expect(
-      screen.getByRole('img', { name: 'Ana Gómez, % pases completados, 87, Mejor' }),
+      screen.getByRole('img', { name: 'Ana Gómez, % pases completados, 87, Líder' }),
     ).not.toHaveClass('is-dim');
   });
 });
@@ -511,7 +514,7 @@ describe('CMP-006 y CMP-007: cabeceras en columnas y métricas en filas apiladas
 
   it('CMP-007: en cada métrica los jugadores van uno debajo del otro con nombre, barra y número', async () => {
     const { container } = renderizarEn('/comparar?ids=1,2,3');
-    await screen.findByRole('img', { name: 'Ana Gómez, % pases completados, 87, Mejor' });
+    await screen.findByRole('img', { name: 'Ana Gómez, % pases completados, 87, Líder' });
     const bloques = container.querySelectorAll('.mrow');
     expect(bloques.length).toBe(3);
     const filas = bloques[0].querySelectorAll('.fila-cmp');
@@ -528,16 +531,16 @@ describe('CMP-006 y CMP-007: cabeceras en columnas y métricas en filas apiladas
 
   it('CMP-007: la barra se llena hasta el valor (RN-037)', async () => {
     renderizarEn('/comparar?ids=1,2,3');
-    await screen.findByRole('img', { name: 'Ana Gómez, % pases completados, 87, Mejor' });
+    await screen.findByRole('img', { name: 'Ana Gómez, % pases completados, 87, Líder' });
     const ancho = (nombre: string) =>
       (screen.getByRole('img', { name: nombre }).querySelector('.fila-cmp__barra') as HTMLElement)
         .style.width;
     // porcentajes: de 0 a 100
-    expect(ancho('Ana Gómez, % pases completados, 87, Mejor')).toBe('87%');
+    expect(ancho('Ana Gómez, % pases completados, 87, Líder')).toBe('87%');
     expect(ancho('Beto Ruiz, % pases completados, 83')).toBe('83%');
     // goles: contra el mayor de la fila (5)
-    expect(ancho('Ana Gómez, Goles, 1, Peor')).toBe('20%');
-    expect(ancho('Beto Ruiz, Goles, 5, Mejor')).toBe('100%');
+    expect(ancho('Ana Gómez, Goles, 1')).toBe('20%');
+    expect(ancho('Beto Ruiz, Goles, 5, Líder')).toBe('100%');
     // sin dato: barra vacía
     expect(ancho('Caro Díaz, Goles, Dato no disponible')).toBe('0%');
   });
@@ -545,9 +548,9 @@ describe('CMP-006 y CMP-007: cabeceras en columnas y métricas en filas apiladas
   it('CMP-007: el mejor es verde y el peor rojo, con su etiqueta; el del medio, amarillo', async () => {
     renderizarEn('/comparar?ids=1,2,3');
     const mejor = await screen.findByRole('img', {
-      name: 'Ana Gómez, % pases completados, 87, Mejor',
+      name: 'Ana Gómez, % pases completados, 87, Líder',
     });
-    const peor = screen.getByRole('img', { name: 'Caro Díaz, % pases completados, 80, Peor' });
+    const peor = screen.getByRole('img', { name: 'Caro Díaz, % pases completados, 80' });
     const medio = screen.getByRole('img', { name: 'Beto Ruiz, % pases completados, 83' });
     expect(mejor).toHaveClass('is-best');
     expect(peor).toHaveClass('is-worst');
@@ -563,12 +566,13 @@ describe('CMP-006 y CMP-007: cabeceras en columnas y métricas en filas apiladas
     ).not.toHaveClass('is-medio');
     // la leyenda explica los tres colores
     const leyenda = document.querySelector('.legend') as HTMLElement;
-    expect(within(leyenda).getByText('Mejor')).toBeInTheDocument();
+    expect(within(leyenda).getByText('Líder')).toBeInTheDocument();
     expect(within(leyenda).getByText('Intermedio')).toBeInTheDocument();
-    expect(within(leyenda).getByText('Peor')).toBeInTheDocument();
-    expect(within(mejor).getByText('Mejor')).toBeInTheDocument();
-    expect(within(peor).getByText('Peor')).toBeInTheDocument();
-    expect(within(medio).queryByText(/Mejor|Peor/)).toBeNull();
+    expect(within(leyenda).getByText('Más bajo')).toBeInTheDocument();
+    // RN-006 (12/12/2026): solo el líder lleva etiqueta; el más bajo, solo el color
+    expect(within(mejor).getByText('Líder')).toBeInTheDocument();
+    expect(within(peor).queryByText(/Peor|Líder/)).toBeNull();
+    expect(within(medio).queryByText(/Líder/)).toBeNull();
   });
 
   it('CMP-007: las filas no escriben diferencias; quedan en el tooltip', async () => {
@@ -685,5 +689,30 @@ describe('JUG-006: foto en la comparación', () => {
     const avatares = [...container.querySelectorAll('.cmp__head .avatar')];
     expect(avatares[0].querySelector('img')).toHaveAttribute('src', foto);
     expect(avatares[1].querySelector('img')).toBeNull();
+  });
+});
+
+describe('UI-020: posiciones distintas', () => {
+  afterEach(() => compararMock.mockReset());
+  const AVISO_POSICIONES =
+    'Estás comparando posiciones distintas: algunas métricas no se leen igual.';
+
+  it('test_ui_020_avisa_si_las_posiciones_son_distintas', async () => {
+    compararMock.mockResolvedValue({
+      ...RESPUESTA,
+      jugadores: [
+        { ...RESPUESTA.jugadores[0], posicion: 'delantero' },
+        { ...RESPUESTA.jugadores[1], posicion: 'arquero' },
+      ],
+    });
+    renderizarEn('/comparar?ids=1,2');
+    expect(await screen.findByText(AVISO_POSICIONES)).toBeInTheDocument();
+  });
+
+  it('test_ui_020_misma_posicion_sin_aviso', async () => {
+    compararMock.mockResolvedValue(RESPUESTA);
+    renderizarEn('/comparar?ids=1,2');
+    await screen.findByRole('region', { name: 'Resumen' });
+    expect(screen.queryByText(AVISO_POSICIONES)).toBeNull();
   });
 });

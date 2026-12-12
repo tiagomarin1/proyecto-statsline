@@ -48,16 +48,16 @@ describe('CMP-005: vista rápida', () => {
   it('marca al mejor de cada métrica con RN-006, y el empate marca a todos', () => {
     render(<VistaRapida seleccion={[A, B]} />);
     // pases: Ana 87 > Beto 83
-    expect(screen.getByLabelText('Pases, Ana: 87%, Mejor')).toBeInTheDocument();
+    expect(screen.getByLabelText('Pases, Ana: 87%, Líder')).toBeInTheDocument();
     expect(screen.getByLabelText('Pases, Beto: 83%')).toBeInTheDocument();
     // rating: Beto 7,1 > Ana 6,8
-    expect(screen.getByLabelText('Rating, Beto: 7.1, Mejor')).toBeInTheDocument();
+    expect(screen.getByLabelText('Rating, Beto: 7.1, Líder')).toBeInTheDocument();
     // recuperaciones empatan: los dos Mejor
     expect(
-      screen.getByLabelText('Recuperaciones por partido, Ana: 4.1, Mejor'),
+      screen.getByLabelText('Recuperaciones por partido, Ana: 4.1, Líder'),
     ).toBeInTheDocument();
     expect(
-      screen.getByLabelText('Recuperaciones por partido, Beto: 4.1, Mejor'),
+      screen.getByLabelText('Recuperaciones por partido, Beto: 4.1, Líder'),
     ).toBeInTheDocument();
   });
 

@@ -88,7 +88,7 @@ h1 {
     gap: 6px;
     border: 1px solid rgba(241, 239, 234, 0.14);
     border-radius: 14px;
-    background: rgba(22, 24, 29, 0.94);
+    background: var(--sl-grafito); /* UI-020: opaca */
     box-shadow: 0 6px 20px rgba(22, 24, 29, 0.18);
     transition:
       height var(--dur-2, 0.28s) ease,

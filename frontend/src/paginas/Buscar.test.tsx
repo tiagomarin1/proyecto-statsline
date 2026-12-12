@@ -11,6 +11,8 @@ vi.mock('../servicios/jugadores', () => ({
   buscarJugadores: vi.fn(),
   buscarDestacados: vi.fn().mockResolvedValue([]),
   listarLigas: vi.fn().mockResolvedValue([]),
+  // UI-020: el panel lateral pide la ficha; en estos tests no llega
+  obtenerFicha: vi.fn(() => new Promise(() => {})),
 }));
 vi.mock('../servicios/perfilBusqueda', () => ({
   obtenerPerfil: vi.fn().mockResolvedValue(null),

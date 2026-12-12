@@ -13,7 +13,7 @@ export interface FilaPdf {
   valor: string;
   /** relleno de la barra, de 0 a 100 (RN-037) */
   pct: number;
-  marca: 'Mejor' | 'Peor' | null;
+  marca: 'Líder' | 'Más bajo' | null;
 }
 
 export interface ContenidoPdf {
@@ -96,7 +96,7 @@ export function armarContenidoPdf({
           nombre: textoSeguro(j.nombre_completo),
           valor: v === null ? DATO_NO_DISPONIBLE : formatearNumero(v),
           pct: porcentajeBarra(f.metrica, v, f.valores),
-          marca: f.mejor.includes(j.id) ? 'Mejor' : f.peor.includes(j.id) ? 'Peor' : null,
+          marca: f.mejor.includes(j.id) ? 'Líder' : f.peor.includes(j.id) ? 'Más bajo' : null,
         };
       }),
     })),

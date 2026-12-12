@@ -104,6 +104,7 @@ INF-001 → DAT-001 → DAT-002 → AUT-001 → AUT-002 → BUS-001..004 → BUS
 | JUG-004 | Nombre y apellido completos en todo el sistema | en testing | P1 | — (nueva) | — | specs/jugador/JUG-004.md |
 | JUG-006 | Foto del jugador en las tarjetas (guardada o del CDN de API-Football; falta confirmar licencias de imágenes) | en testing | P1 | — (nueva) | — | specs/jugador/JUG-006.md |
 | JUG-007 | Percentiles con color en la tarjeta y la ficha (RN-051) | en testing | P1 | — (nueva) | — | specs/jugador/JUG-007.md |
+| JUG-008 | Métricas de la tarjeta según la posición (RN-053) | en testing | P1 | — (nueva) | — | specs/jugador/JUG-008.md |
 | UI-013 | Tipografía: Archivo extendido en títulos y cifras | en testing | P1 | — (nueva) | — | specs/interfaz/UI-013.md |
 | UI-012 | Navegación: etiquetas, barra de escritorio flotante y nombre del usuario con mayúscula inicial | en testing | P1 | — (nueva) | — | specs/interfaz/UI-012.md |
 | UI-011 | Hero más grande, animación de entrada y "Cómo funciona" animado | en testing | P1 | — (nueva) | — | specs/interfaz/UI-011.md |
@@ -113,6 +114,7 @@ INF-001 → DAT-001 → DAT-002 → AUT-001 → AUT-002 → BUS-001..004 → BUS
 | UI-017 | "Ordenar por" en una línea, botón dorado al pasar el mouse, recuperaciones con un decimal | en testing | P1 | — (nueva) | — | specs/interfaz/UI-017.md |
 | UI-018 | Tema oscuro más legible: capas, contraste de textos secundarios y fotos atenuadas | en testing | P1 | — (nueva) | — | specs/interfaz/UI-018.md |
 | UI-019 | Panel lateral del jugador en Buscar, con fortalezas y debilidad (RN-052, propuesta) | en testing | P1 | — (nueva) | — | specs/interfaz/UI-019.md |
+| UI-020 | Tanda de revisión: panel con promedios, ficha sin repetir, comparador con "Líder", barra opaca | en testing | P1 | — (nueva) | — | specs/interfaz/UI-020.md |
 | CMP-007 | Comparación en filas apiladas y resumen final | en testing | P1 | — (nueva) | — | specs/comparacion/CMP-007.md |
 | CMP-002 | Exportar la comparación en PDF (pasa de R2 al MVP) | en testing | P1 | — | — | specs/comparacion/CMP-002.md |
 

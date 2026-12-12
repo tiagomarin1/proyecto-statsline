@@ -257,20 +257,25 @@ describe('UI-010: ficha rediseñada', () => {
     expect(avatar).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('muestra cuatro datos clave: edad, minutos, rating y partidos, con formato argentino', async () => {
+  it('los datos clave van con formato argentino y sin la edad, que ya está arriba (UI-020)', async () => {
     ver(CON_DATOS);
     const clave = await screen.findByRole('region', { name: 'Datos clave' });
-    expect(within(clave).getByText('Edad')).toBeInTheDocument();
-    expect(within(clave).getByText('24 años')).toBeInTheDocument();
+    expect(within(clave).queryByText('Edad')).toBeNull();
     expect(within(clave).getByText('2.410')).toBeInTheDocument();
     expect(within(clave).getByText('6,45')).toBeInTheDocument();
-    expect(within(clave).getByText('28')).toBeInTheDocument();
   });
 
   it('un dato clave que falta dice "Dato no disponible" y nunca 0 (RN-008)', async () => {
-    ver({ ...CON_DATOS, edad: null, metricas: { ...CON_DATOS.metricas, rating: null } });
+    ver({ ...CON_DATOS, metricas: { ...CON_DATOS.metricas, rating: null, goles: null } });
     const clave = await screen.findByRole('region', { name: 'Datos clave' });
     expect(within(clave).getAllByText('Dato no disponible')).toHaveLength(2);
+  });
+
+  it('test_ui_020_los_datos_clave_son_goles_asistencias_rating_y_minutos', async () => {
+    ver(CON_DATOS);
+    const clave = await screen.findByRole('region', { name: 'Datos clave' });
+    const rotulos = [...clave.querySelectorAll('.ficha__kpi > span')].map((e) => e.textContent);
+    expect(rotulos).toEqual(['Goles', 'Asistencias', 'Rating', 'Minutos']);
   });
 
   it('cada métrica muestra su número grande y cuánto está sobre o bajo el promedio', async () => {
@@ -278,11 +283,14 @@ describe('UI-010: ficha rediseñada', () => {
     await screen.findByRole('heading', { name: 'Métricas de rendimiento' });
     const pases = screen.getByText('% pases completados').closest('.mitem') as HTMLElement;
     expect(within(pases).getByText('72%')).toBeInTheDocument();
-    expect(within(pases).getByText('8 por debajo del promedio')).toBeInTheDocument();
+    expect(within(pases).getByText('−8 pts bajo el promedio')).toBeInTheDocument();
     const duelos = screen.getByText('Duelos ganados').closest('.mitem') as HTMLElement;
     expect(within(duelos).getByText('61,5%')).toBeInTheDocument();
-    expect(within(duelos).getByText('6,5 por encima del promedio')).toBeInTheDocument();
-    const goles = screen.getByText('Goles').closest('.mitem') as HTMLElement;
+    expect(within(duelos).getByText('+6,5 pts sobre el promedio')).toBeInTheDocument();
+    const metricasSec = screen
+      .getByRole('heading', { name: 'Métricas de rendimiento' })
+      .closest('section') as HTMLElement;
+    const goles = within(metricasSec).getByText('Goles').closest('.mitem') as HTMLElement;
     expect(within(goles).getByText('En el promedio')).toBeInTheDocument();
   });
 

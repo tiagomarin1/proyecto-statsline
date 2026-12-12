@@ -26,6 +26,9 @@ Diseño intencional de la API. FastAPI genera `/docs` a partir del código; este
   "liga": { "id": 2, "nombre": "Primera Nacional", "cobertura": "completa" },
   "temporada": 2026,
   "minutos_jugados": 2410,
+  "partidos_jugados": 28,               // JUG-008: para las métricas de la tarjeta según la posición (RN-053)
+  "goles": 1,                           // JUG-008, null = dato no disponible
+  "asistencias": 4,                     // JUG-008, null = dato no disponible
   "pases_precision_pct": 87.0,          // null = dato no disponible
   "duelos_ganados_pct": 61.0,
   "recuperaciones_por_partido": 1.9,

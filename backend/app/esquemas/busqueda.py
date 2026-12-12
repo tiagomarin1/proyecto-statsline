@@ -119,6 +119,9 @@ class JugadorResumen(BaseModel):
     liga: LigaResumen
     temporada: int
     minutos_jugados: int | None
+    partidos_jugados: int | None  # JUG-008, RN-053
+    goles: int | None  # JUG-008
+    asistencias: int | None  # JUG-008
     pases_precision_pct: float | None
     duelos_ganados_pct: float | None
     recuperaciones_por_partido: float | None

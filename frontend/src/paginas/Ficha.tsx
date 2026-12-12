@@ -12,8 +12,9 @@ import { obtenerFicha } from '../servicios/jugadores';
 import { alternarSeguimiento } from '../servicios/seguimiento';
 import type { FichaJugador, MetricaPercentil, Metricas, Posicion } from '../tipos/api';
 import AvatarJugador from '../componentes/AvatarJugador';
-import { formatearEur, formatearNumero, POSICIONES } from '../utilidades/formato';
+import { formatearEur, POSICIONES } from '../utilidades/formato';
 import { resumenDeFicha } from '../utilidades/jugador';
+import { diferenciaConPromedio } from '../utilidades/promedio';
 import { bandaPercentil, textoPercentil } from '../utilidades/percentiles';
 import { usePantallaChica } from '../utilidades/pantalla';
 
@@ -65,18 +66,6 @@ function Percentil({
       Percentil {percentil} · {banda}
     </span>
   );
-}
-
-/** UI-010: cuánto está el valor sobre o bajo el promedio de la posición (RN-015). Resta de los dos
- *  valores ya redondeados (RN-018); sin promedio no hay comparación. */
-function textoDiferencia(valor: number, promedio: number | null) {
-  if (promedio === null) return null;
-  const dif = Math.round((valor - promedio) * 100) / 100;
-  if (dif === 0) return { texto: 'En el promedio', clase: 'igual' };
-  const cuanto = formatearNumero(Math.abs(dif));
-  return dif > 0
-    ? { texto: `${cuanto} por encima del promedio`, clase: 'sobre' }
-    : { texto: `${cuanto} por debajo del promedio`, clase: 'bajo' };
 }
 
 export default function Ficha() {
@@ -211,14 +200,17 @@ export default function Ficha() {
         </section>
 
         <section className="ficha__kpis" aria-label="Datos clave">
+          {/* UI-020: la edad ya está en el encabezado; acá van los datos que deciden un fichaje */}
           <div className="ficha__kpi">
-            <span>Edad</span>
-            <b>{ficha.edad !== null ? `${ficha.edad} años` : <Dato valor={null} />}</b>
+            <span>Goles</span>
+            <b>
+              <Dato valor={metricas.goles} />
+            </b>
           </div>
           <div className="ficha__kpi">
-            <span>Minutos</span>
+            <span>Asistencias</span>
             <b>
-              <Dato valor={metricas.minutos_jugados} />
+              <Dato valor={metricas.asistencias} />
             </b>
           </div>
           <div className="ficha__kpi">
@@ -228,9 +220,9 @@ export default function Ficha() {
             </b>
           </div>
           <div className="ficha__kpi">
-            <span>Partidos</span>
+            <span>Minutos</span>
             <b>
-              <Dato valor={metricas.partidos_jugados} />
+              <Dato valor={metricas.minutos_jugados} />
             </b>
           </div>
         </section>
@@ -291,7 +283,7 @@ export default function Ficha() {
                     );
                   }
                   const tope = topeMetrica(m.clave, m.sufijo, valor, promedio);
-                  const dif = textoDiferencia(valor, promedio);
+                  const dif = diferenciaConPromedio(valor, promedio, m.sufijo === '%');
                   return (
                     <div key={m.clave} className="mitem">
                       {etiqueta}

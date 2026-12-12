@@ -162,13 +162,13 @@ function fila(l: Lienzo, f: FilaPdf) {
   doc.setFillColor(...PISTA);
   doc.roundedRect(X_BARRA, yb, ANCHO_BARRA, 3, 1.5, 1.5, 'F');
   if (f.pct > 0) {
-    const tono = f.marca === 'Mejor' ? BUENO : f.marca === 'Peor' ? MALO : MEDIO;
+    const tono = f.marca === 'Líder' ? BUENO : f.marca === 'Más bajo' ? MALO : MEDIO;
     doc.setFillColor(...tono);
     doc.roundedRect(X_BARRA, yb, Math.max(3, (ANCHO_BARRA * f.pct) / 100), 3, 1.5, 1.5, 'F');
   }
-  // "Mejor"/"Peor" escrito, no solo con color
+  // "Líder"/"Más bajo" escrito, no solo con color (el PDF se imprime en B/N)
   if (f.marca) {
-    l.fuente('bold', 7.5, f.marca === 'Mejor' ? BUENO : MALO);
+    l.fuente('bold', 7.5, f.marca === 'Líder' ? BUENO : MALO);
     doc.text(f.marca.toUpperCase(), X_BARRA + ANCHO_BARRA + 3, centro);
   }
   const falta = f.valor === 'Dato no disponible';

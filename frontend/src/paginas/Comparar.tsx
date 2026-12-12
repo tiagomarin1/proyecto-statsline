@@ -181,6 +181,9 @@ export default function Comparar() {
 
   const { jugadores, filas, aviso_fuentes } = datos;
   const visibles = jugadores.filter((j) => !ocultos.includes(j.id));
+  // UI-020: un delantero contra un arquero no se lee igual en todas las métricas
+  const posicionesDistintas =
+    new Set(jugadores.map((j) => j.posicion).filter((p) => p !== null)).size > 1;
 
   // Sin ocultos manda la API (RN-006); con ocultos se recalcula solo con los visibles (RN-037)
   const filasVisibles = filas.map((fila) =>
@@ -236,9 +239,21 @@ export default function Comparar() {
         </div>
       </div>
 
+      {/* UI-020: los avisos de método van como nota gris, distintos del resumen */}
       {aviso_fuentes && (
-        <p className="chip chip--warn cmp__aviso" role="note">
+        <p className="cmp__aviso cmp__aviso--info" role="note">
+          <span className="cmp__aviso-i" aria-hidden="true">
+            i
+          </span>
           {aviso_fuentes}
+        </p>
+      )}
+      {posicionesDistintas && (
+        <p className="cmp__aviso cmp__aviso--info" role="note">
+          <span className="cmp__aviso-i" aria-hidden="true">
+            i
+          </span>
+          Estás comparando posiciones distintas: algunas métricas no se leen igual.
         </p>
       )}
 
@@ -445,7 +460,7 @@ export default function Comparar() {
               <div className="legend">
                 <span>
                   <i style={{ background: 'var(--good)' }} />
-                  Mejor
+                  Líder
                 </span>
                 <span>
                   <i style={{ background: 'var(--medio)' }} />
@@ -453,7 +468,7 @@ export default function Comparar() {
                 </span>
                 <span>
                   <i style={{ background: 'var(--bad)' }} />
-                  Peor
+                  Más bajo
                 </span>
                 {mostrarPromedio && (
                   <span>

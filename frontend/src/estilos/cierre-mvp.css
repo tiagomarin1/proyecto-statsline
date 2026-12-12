@@ -1031,7 +1031,7 @@ kbd {
     margin: 8px 10px calc(-8px - var(--pill-h));
     border: 1px solid rgba(241, 239, 234, 0.16);
     border-radius: 18px;
-    background: rgba(22, 24, 29, 0.94);
+    background: var(--sl-grafito); /* UI-020: opaca */
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
     /* sin blur: un filtro en este contenedor rompería el fondo fijo del menú */
     backdrop-filter: none;
