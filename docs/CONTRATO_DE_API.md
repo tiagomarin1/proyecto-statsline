@@ -31,7 +31,9 @@ Diseño intencional de la API. FastAPI genera `/docs` a partir del código; este
   "recuperaciones_por_partido": 1.9,
   "rating": 7.12,
   "valor_mercado_eur": 85000,           // null = costo no disponible
-  "en_seguimiento": true
+  "en_seguimiento": true,
+  "percentiles": { "pases_precision_pct": 62, "duelos_ganados_pct": 90, "recuperaciones_por_partido": 40, "rating": 77 }
+                                        // JUG-007, RN-051: 0 a 100 entre su liga y posición; null = no comparable
 }
 
 // Metricas (ficha y comparador). Siempre se devuelven todas las claves.

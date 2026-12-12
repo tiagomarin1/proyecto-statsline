@@ -5,7 +5,7 @@ from enum import StrEnum
 
 from pydantic import BaseModel
 
-from app.esquemas.busqueda import LigaResumen
+from app.esquemas.busqueda import LigaResumen, Percentiles
 from app.modelos.enums import Posicion
 
 FUENTE_VALOR_MERCADO = "Transfermarkt"
@@ -99,3 +99,4 @@ class FichaJugador(BaseModel):
     coincidencia: Coincidencia | None  # null si no se mandaron filtros
     # null = la trayectoria nunca se sincronizó (RN-008); si no, el club actual va primero (RN-032)
     trayectoria: list[ClubEnTrayectoria] | None
+    percentiles: Percentiles  # JUG-007, RN-051

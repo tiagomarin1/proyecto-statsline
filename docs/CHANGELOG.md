@@ -2,6 +2,10 @@
 
 Se agrega una línea cada vez que una feature pasa a `hecho`, en el mismo commit.
 
+## 2026-12-12 (percentiles y panel lateral)
+- JUG-007 (en testing): `GET /jugadores`, `GET /seguimiento` y `GET /jugadores/{id}` devuelven `percentiles` (RN-051, aprobada por el PO): de 0 a 100 entre los jugadores de la misma liga y posición con al menos 450 minutos; `null` si no es comparable o hay menos de 10. En la tarjeta, la barra muestra el percentil en verde (75 o más), ámbar o rojo (25 o menos), las recuperaciones suman barra y el rating toma el color de su banda; sin percentil, todo queda como antes. La ficha dice "Percentil 90 · alto" en cada métrica.
+- UI-019 (en testing): "Vista rápida" en cada tarjeta de Buscar abre un panel lateral con las métricas, sus percentiles, las fortalezas y la debilidad (RN-052, propuesta), y los botones Ver ficha, Comparar y seguimiento, sin perder los resultados. Se cierra con Escape, "Cerrar" o tocando afuera, y el foco vuelve al botón.
+
 ## 2026-12-12 (tema oscuro más legible)
 - UI-018 (en testing): en el tema oscuro las tarjetas y superficies son un poco más claras que el fondo (que sigue en el grafito de la marca), los textos secundarios suben de contraste (de 4,7:1 a 6,2:1 contra las tarjetas) y las fotos con fondo blanco se atenúan apenas. El PDF de la comparación ya salía sobre fondo blanco: no cambia. Solo frontend.
 

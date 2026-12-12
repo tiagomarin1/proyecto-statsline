@@ -10,7 +10,7 @@ from sqlalchemy import Select, exists, func, select
 from sqlalchemy.orm import Session
 
 from app.errores import ErrorApi
-from app.esquemas.busqueda import FiltrosBusqueda, LigaResumen
+from app.esquemas.busqueda import FiltrosBusqueda, LigaResumen, Percentiles
 from app.esquemas.ficha import (
     ClubEnTrayectoria,
     FichaJugador,
@@ -29,8 +29,11 @@ from app.servicios.estadistica_vigente import (
     DECIMALES_PORCENTAJE,
     DECIMALES_RATING,
     DECIMALES_RECUPERACIONES,
+    columnas_percentil,
     consulta_estadistica_vigente,
+    consulta_percentiles,
     duelos_ganados_pct,
+    percentiles_de_fila,
     recuperaciones_por_partido,
     redondear,
 )
@@ -94,6 +97,7 @@ def obtener_ficha(
         promedios_posicion=_promedios_posicion(session, fila["posicion"]),
         valor_mercado=_valor_mercado(fila["valor_mercado_eur"], fila["valor_mercado_fecha"]),
         en_seguimiento=fila["en_seguimiento"],
+        percentiles=Percentiles(**percentiles_de_fila(fila)),
         coincidencia=evaluar_coincidencia(filtros, datos_coincidencia),
         trayectoria=_trayectoria(session, fila),
     )
@@ -101,6 +105,7 @@ def obtener_ficha(
 
 def _consulta_ficha(jugador_id: int, usuario_id: int) -> Select:
     vigente = consulta_estadistica_vigente()
+    percentiles = consulta_percentiles()  # JUG-007, RN-051
     en_seguimiento = exists().where(
         Seguimiento.usuario_id == usuario_id, Seguimiento.jugador_id == Jugador.id
     )
@@ -132,10 +137,12 @@ def _consulta_ficha(jugador_id: int, usuario_id: int) -> Select:
             Equipo.nombre.label("equipo"),
             Equipo.id_api_football.label("equipo_id_api_football"),
             en_seguimiento.label("en_seguimiento"),
+            *columnas_percentil(percentiles),
         )
         .join(vigente, vigente.c.jugador_id == Jugador.id)
         .join(Liga, Liga.id == vigente.c.liga_id)
         .join(Equipo, Equipo.id == vigente.c.equipo_id)
+        .outerjoin(percentiles, percentiles.c.jugador_id == Jugador.id)
         .where(Jugador.id == jugador_id)
     )
 

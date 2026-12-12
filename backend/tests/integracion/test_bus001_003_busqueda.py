@@ -394,6 +394,13 @@ def test_bus001_la_respuesta_tiene_la_forma_del_contrato(
                 "rating": None,
                 "valor_mercado_eur": 85000,
                 "en_seguimiento": True,
+                # JUG-007: con un solo jugador no hay 10 comparables (RN-051)
+                "percentiles": {
+                    "pases_precision_pct": None,
+                    "duelos_ganados_pct": None,
+                    "recuperaciones_por_partido": None,
+                    "rating": None,
+                },
             }
         ],
         "total": 1,

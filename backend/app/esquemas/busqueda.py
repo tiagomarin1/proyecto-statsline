@@ -96,6 +96,16 @@ class LigaRespuesta(LigaResumen):
     temporada_actual: int
 
 
+class Percentiles(BaseModel):
+    """JUG-007, RN-051: percentil de 0 a 100 entre los de la misma liga y posición. null = no
+    comparable (menos de 450 minutos, métrica faltante o menos de 10 comparables)."""
+
+    pases_precision_pct: int | None
+    duelos_ganados_pct: int | None
+    recuperaciones_por_partido: int | None
+    rating: int | None
+
+
 class JugadorResumen(BaseModel):
     """Fila de resultados. null = dato no disponible, nunca 0 (RN-008)."""
 
@@ -115,6 +125,7 @@ class JugadorResumen(BaseModel):
     rating: float | None
     valor_mercado_eur: int | None
     en_seguimiento: bool
+    percentiles: Percentiles  # JUG-007
 
 
 class Sugerencia(BaseModel):

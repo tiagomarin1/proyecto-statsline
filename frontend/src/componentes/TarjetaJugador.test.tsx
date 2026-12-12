@@ -210,3 +210,55 @@ describe('UI-017: recuperaciones con un decimal', () => {
     expect(screen.getByText('2,0')).toBeInTheDocument();
   });
 });
+
+describe('JUG-007: percentiles en la tarjeta', () => {
+  const CON_PERCENTILES: JugadorResumen = {
+    ...JUGADOR,
+    percentiles: {
+      pases_precision_pct: 50,
+      duelos_ganados_pct: 90,
+      recuperaciones_por_partido: 10,
+      rating: 80,
+    },
+  };
+
+  it('test_jug007_la_barra_muestra_el_percentil_con_su_color', () => {
+    const { container } = ver(CON_PERCENTILES);
+    const duelos = container.querySelector('[data-metrica="duelos_ganados_pct"]')!;
+    expect(duelos).toHaveTextContent('61,5%');
+    expect(duelos.querySelector('.pcard__barra i')).toHaveStyle({ width: '90%' });
+    expect(duelos.querySelector('.pcard__barra')).toHaveClass('pcard__barra--alto');
+    expect(duelos).toHaveAttribute('title', 'Percentil 90 entre defensores de Liga Profesional');
+  });
+
+  it('test_jug007_recuperaciones_tienen_barra_y_el_rating_color', () => {
+    const { container } = ver(CON_PERCENTILES);
+    const recup = container.querySelector('[data-metrica="recuperaciones_por_partido"]')!;
+    expect(recup.querySelector('.pcard__barra')).toHaveClass('pcard__barra--bajo');
+    expect(container.querySelector('.pcard__kpi--rating')).toHaveClass('pcard__kpi--alto');
+  });
+
+  it('test_jug007_sin_percentil_la_barra_muestra_el_valor_sin_color', () => {
+    const { container } = ver(JUGADOR);
+    const duelos = container.querySelector('[data-metrica="duelos_ganados_pct"]')!;
+    expect(duelos.querySelector('.pcard__barra i')).toHaveStyle({ width: '61.5%' });
+    expect(duelos.querySelector('.pcard__barra')).not.toHaveClass('pcard__barra--alto');
+    expect(duelos).not.toHaveAttribute('title');
+    const recup = container.querySelector('[data-metrica="recuperaciones_por_partido"]')!;
+    expect(recup.querySelector('.pcard__barra')).toBeNull();
+  });
+});
+
+describe('UI-019: botón de vista rápida', () => {
+  it('test_ui_019_vista_rapida_avisa_que_jugador_abrir', () => {
+    const onVistaRapida = vi.fn();
+    ver(JUGADOR, { onVistaRapida });
+    fireEvent.click(screen.getByRole('button', { name: 'Vista rápida de Nahuel Ferreyra' }));
+    expect(onVistaRapida).toHaveBeenCalledWith(JUGADOR, expect.anything());
+  });
+
+  it('test_ui_019_sin_callback_no_hay_boton', () => {
+    ver();
+    expect(screen.queryByRole('button', { name: /Vista rápida/ })).toBeNull();
+  });
+});

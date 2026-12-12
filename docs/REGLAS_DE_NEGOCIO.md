@@ -645,10 +645,33 @@ Usada en: JUG-004, UI-010, CMP-007 y CMP-002.
 
 Usada en: BUS-011.
 
+### RN-051 Percentil de una métrica (aprobada por el PO el 12/12/2026)
+
+- Dice qué porcentaje de los jugadores comparables tiene un valor **menor** en esa métrica. Se calcula para % de pases, % de duelos ganados, recuperaciones por partido y rating.
+- **Jugadores comparables:** misma **liga**, misma **posición** y estadística vigente (RN-017), con **al menos 450 minutos** y la métrica disponible. Nunca se mezclan ligas (RN-029).
+- **Cálculo:** `percent_rank` de PostgreSQL: (puesto − 1) / (comparables − 1), de 0 a 100, redondeado al entero. Empates: mismo percentil.
+- **Sin percentil (`null`):** si el jugador tiene menos de 450 minutos, si la métrica falta (RN-008) o si hay **menos de 10** comparables. La interfaz muestra el número solo, sin color.
+- **Banda de color:** **alto** (verde) desde 75, **medio** (ámbar) de 26 a 74, **bajo** (rojo) hasta 25.
+
+**Ejemplo:** 21 defensores de Liga Profesional con 450 minutos o más. El de mejor % de duelos tiene percentil 100 (alto); el de en medio, 50 (medio); el peor, 0 (bajo). Un defensor con 300 minutos no tiene percentil.
+
+Usada en: JUG-007, UI-019.
+
+### RN-052 Fortalezas y debilidad de un jugador (propuesta, 12/12/2026)
+
+- **Fortalezas:** las 2 métricas con percentil más alto, solo si están en la banda alta (75 o más).
+- **Debilidad:** la métrica con percentil más bajo, solo si está en la banda baja (25 o menos).
+- Si no hay ninguna, se dice "Sin fortalezas ni debilidades marcadas en su liga". Empate de percentil: en el orden rating, % de pases, % de duelos, recuperaciones.
+
+**Ejemplo:** rating 90, pases 80, duelos 40, recuperaciones 20 → fortalezas: rating y % de pases; debilidad: recuperaciones.
+
+Usada en: UI-019.
+
 ---
 
 ## Pendientes
 
+- **PO:** validar RN-052 **(propuesta)**: fortalezas y debilidad del panel lateral (UI-019).
 - **PO:** validar RN-050 **(propuesta)**: destacados de la búsqueda (BUS-011), con 3 jugadores y 900 minutos como mínimo.
 - ~~**PO:** validar RN-037 **(propuesta)**: lectura de las barras de la comparación (CMP-004).~~ Confirmada por el equipo el 27/11/2026 (CMP-007).
 - ~~**PO:** validar RN-035: búsqueda por nombre (BUS-010).~~ Cerrada como decisión del equipo, Cilento, 26/11/2026.

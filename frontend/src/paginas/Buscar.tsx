@@ -4,6 +4,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import BarraFiltros from '../componentes/BarraFiltros';
 import AyudaAtajos from '../componentes/AyudaAtajos';
 import BarraSeleccion from '../componentes/BarraSeleccion';
+import PanelJugador from '../componentes/PanelJugador';
 import ProgresoFlujo from '../componentes/ProgresoFlujo';
 import Paginacion from '../componentes/Paginacion';
 import TarjetaJugador from '../componentes/TarjetaJugador';
@@ -95,6 +96,8 @@ export default function Buscar() {
   const [respuesta, setRespuesta] = useState<RespuestaBusqueda | null>(null);
   // BUS-011: los de mejor rendimiento de la búsqueda, arriba de los candidatos (RN-050)
   const [destacados, setDestacados] = useState<JugadorResumen[]>([]);
+  // UI-019: el jugador del panel lateral y el botón que lo abrió (para devolverle el foco)
+  const [panel, setPanel] = useState<{ id: number; boton: HTMLButtonElement } | null>(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   // Selección para comparar (CMP-001, RN-007)
@@ -299,6 +302,17 @@ export default function Buscar() {
   // BUS-011: un destacado no se repite en los candidatos (los destacados solo están en la página 1)
   const idsDestacados = new Set(destacados.map((d) => d.id));
   const candidatos = respuesta?.resultados.filter((j) => !idsDestacados.has(j.id)) ?? [];
+  // UI-019: el jugador del panel se busca en lo que se ve, así refleja los cambios de seguimiento
+  const jugadorPanel =
+    panel && [...destacados, ...(respuesta?.resultados ?? [])].find((j) => j.id === panel.id);
+  function abrirPanel(j: JugadorResumen, boton: HTMLButtonElement) {
+    setPanel({ id: j.id, boton });
+  }
+  function cerrarPanel() {
+    panel?.boton.focus();
+    setPanel(null);
+  }
+
   const etiquetas = conLiga ? etiquetasDestacados(destacados) : etiquetasPorLiga(destacados);
   const filtrosDeLaBusqueda = new URLSearchParams(params);
   filtrosDeLaBusqueda.delete('ver');
@@ -369,6 +383,7 @@ export default function Buscar() {
                       seleccionado={seleccion.some((s) => s.id === j.id)}
                       onAlternarSeleccion={alternarSeleccion}
                       etiquetas={etiquetas.get(j.id)}
+                      onVistaRapida={abrirPanel}
                     />
                   ))}
                 </div>
@@ -468,6 +483,7 @@ export default function Buscar() {
                             onAlternarSeguimiento={alternar}
                             seleccionado={seleccion.some((s) => s.id === j.id)}
                             onAlternarSeleccion={alternarSeleccion}
+                            onVistaRapida={abrirPanel}
                           />
                         ))}
                       </div>
@@ -486,6 +502,17 @@ export default function Buscar() {
       )}
 
       {ayudaAbierta && <AyudaAtajos onCerrar={() => setAyudaAbierta(false)} />}
+
+      {jugadorPanel && (
+        <PanelJugador
+          jugador={jugadorPanel}
+          filtros={params.toString()}
+          seleccionado={seleccion.some((s) => s.id === jugadorPanel.id)}
+          onAlternarSeleccion={alternarSeleccion}
+          onAlternarSeguimiento={alternar}
+          onCerrar={cerrarPanel}
+        />
+      )}
 
       {seleccion.length > 0 && (
         <BarraSeleccion
