@@ -1280,14 +1280,19 @@ h1 {
     grid-template-columns: minmax(0, 1fr);
   }
   .pcard__kpi {
-    padding: 7px 10px;
+    padding: 7px 8px;
   }
   .pcard__kpi > span {
     font-size: 9.5px;
     letter-spacing: 0.05em;
   }
+  /* "EUR 100.000.000" entra en media pantalla, desde 320 px: la cifra acompaña el ancho */
   .pcard__kpi b {
-    font-size: 15px;
+    font-size: min(13.5px, 3.6vw);
+    white-space: nowrap;
+  }
+  .pcard__kpi .nd {
+    white-space: normal;
   }
   .pcard__mx {
     gap: 10px;
@@ -1364,9 +1369,9 @@ h1 {
     grid-column: 2;
     grid-row: 1;
     align-content: center;
-    /* El ancho lo da el número más largo ("EUR 6.000.000"): nunca se corta */
-    width: max-content;
-    min-width: 104px;
+    /* Mismo ancho en todas las filas, medido para el valor más largo posible: "EUR 100.000.000"
+       ocupa 124 px a 12,5 px (cifras tabulares) + 20 px de margen interno */
+    width: 146px;
     border-block: 0;
     border-left: 1px solid var(--line);
   }
@@ -1378,7 +1383,7 @@ h1 {
     letter-spacing: 0.03em;
   }
   .destacados .pgrid > .pcard > .pcard__kpis .pcard__kpi b {
-    font-size: 13.5px;
+    font-size: 12.5px;
     white-space: nowrap;
   }
   .destacados .pgrid > .pcard > .pcard__kpis .pcard__kpi .nd {
