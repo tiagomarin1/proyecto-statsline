@@ -7,9 +7,12 @@ export function diferenciaConPromedio(
   valor: number,
   promedio: number | null,
   esPorcentaje: boolean,
+  /** UI-023: los minutos se comparan sin decimales */
+  decimales = 2,
 ): { texto: string; clase: 'sobre' | 'bajo' | 'igual' } | null {
   if (promedio === null) return null;
-  const dif = Math.round((valor - promedio) * 100) / 100;
+  const escala = 10 ** decimales;
+  const dif = Math.round((valor - promedio) * escala) / escala;
   if (dif === 0) return { texto: 'En el promedio', clase: 'igual' };
   const cuanto = `${formatearNumero(Math.abs(dif))}${esPorcentaje ? ' pts' : ''}`;
   return dif > 0

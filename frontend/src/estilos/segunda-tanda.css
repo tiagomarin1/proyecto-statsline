@@ -1154,3 +1154,247 @@ h1 {
     transform: none;
   }
 }
+
+/* ===== UI-023: la cabecera abre la vista rápida y las tarjetas se adaptan al ancho ===== */
+
+/* El botón del nombre se estira sobre toda la cabecera (foto incluida); la estrella queda arriba */
+.pcard__cab {
+  position: relative;
+}
+.pcard__abrir {
+  all: unset;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.pcard__abrir::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.pcard__abrir:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pcard__abrir:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
+.pcard__cab .fav {
+  position: relative;
+  z-index: 1;
+}
+
+/* Tablet: dos por fila. La última que queda sola y los destacados ocupan la fila entera en formato
+   horizontal (identidad a la izquierda, datos a la derecha), como las tarjetas de Hacedor. Así nunca
+   queda una tarjeta huérfana debajo de otras dos. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .destacados .pgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pgrid > .pcard:last-child:nth-child(odd),
+  .destacados .pgrid > .pcard {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  }
+  .pgrid > .pcard:last-child:nth-child(odd) > .pcard__cab,
+  .destacados .pgrid > .pcard > .pcard__cab {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    border-right: 1px solid var(--line);
+  }
+  .pgrid > .pcard:last-child:nth-child(odd) > .pcard__kpis,
+  .destacados .pgrid > .pcard > .pcard__kpis {
+    grid-column: 2;
+    grid-row: 1;
+    border-top: 0;
+  }
+  .pgrid > .pcard:last-child:nth-child(odd) > .pcard__mx,
+  .destacados .pgrid > .pcard > .pcard__mx {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .pgrid > .pcard:last-child:nth-child(odd) > .pcard__foot,
+  .destacados .pgrid > .pcard > .pcard__foot {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+}
+
+/* Celular: dos por fila en formato compacto, para recorrer la lista sin tanto scroll. La última que
+   queda sola ocupa la fila entera. Los destacados van en filas horizontales (más abajo). */
+@media (max-width: 639px) {
+  .pgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .pgrid > .pcard:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .pcard__etiquetas .chip {
+    white-space: normal;
+  }
+  .pcard__cab {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
+    padding: 12px 10px 10px 12px;
+  }
+  .pcard__cab .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    font-size: 14px;
+  }
+  .pcard__cab .fav {
+    grid-column: 3;
+    margin-top: -6px;
+  }
+  .pcard__quien {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .pcard__nombre {
+    font-size: 14.5px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .pcard__sub {
+    font-size: 12px;
+  }
+  .pcard__club {
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pcard__etiquetas .chip {
+    font-size: 10.5px;
+    padding: 2px 7px;
+  }
+  .pcard__kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pcard__kpi {
+    padding: 7px 8px;
+  }
+  .pcard__kpi > span {
+    font-size: 9.5px;
+    letter-spacing: 0.05em;
+  }
+  /* "EUR 100.000.000" entra en media pantalla, desde 320 px: la cifra acompaña el ancho */
+  .pcard__kpi b {
+    font-size: min(13.5px, 3.6vw);
+    white-space: nowrap;
+  }
+  .pcard__kpi .nd {
+    white-space: normal;
+  }
+  .pcard__mx {
+    gap: 10px;
+    padding: 10px;
+  }
+  .pcard__m dt {
+    font-size: 9.5px;
+    letter-spacing: 0.03em;
+  }
+  .pcard__m dd {
+    font-size: 14.5px;
+  }
+  .pcard__foot {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px 10px 10px;
+  }
+  .pcard__cmp {
+    min-height: 36px;
+    font-size: 13px;
+  }
+  .pcard__foot .btn {
+    flex: 1 1 100%;
+    justify-content: center;
+    min-height: 40px;
+  }
+}
+
+/* UI-023 (pedido del PO): en celular los destacados son filas horizontales, una debajo de la otra,
+   para que los 3 se vean de una: foto, nombre, club y estrella a la izquierda; rating y valor a la
+   derecha. Las métricas, Comparar y Ver ficha quedan en la vista rápida, que se abre tocando la
+   fila. */
+@media (max-width: 639px) {
+  .destacados .pgrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .destacados .pgrid > .pcard {
+    grid-column: auto;
+    grid-row: auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+  }
+  .destacados .pgrid > .pcard > .pcard__cab {
+    display: flex;
+    align-items: center;
+    grid-column: 1;
+    grid-row: 1;
+    padding: 10px 8px 10px 10px;
+  }
+  .destacados .pgrid > .pcard .pcard__quien {
+    grid-row: auto;
+  }
+  .destacados .pgrid > .pcard .pcard__cab .fav {
+    align-self: flex-start;
+    margin-top: -4px;
+  }
+  .destacados .pgrid > .pcard .pcard__etiquetas .chip,
+  .destacados .pgrid > .pcard .pcard__sub,
+  .destacados .pgrid > .pcard .pcard__club {
+    display: block;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .destacados .pgrid > .pcard .pcard__etiquetas {
+    margin-bottom: 2px;
+  }
+  .destacados .pgrid > .pcard .pcard__nombre {
+    font-size: 14px;
+  }
+  .destacados .pgrid > .pcard > .pcard__kpis {
+    grid-column: 2;
+    grid-row: 1;
+    align-content: center;
+    /* Mismo ancho en todas las filas, medido para el valor más largo posible: "EUR 100.000.000"
+       ocupa 124 px a 12,5 px (cifras tabulares) + 20 px de margen interno */
+    width: 146px;
+    border-block: 0;
+    border-left: 1px solid var(--line);
+  }
+  .destacados .pgrid > .pcard > .pcard__kpis .pcard__kpi {
+    padding: 6px 10px;
+  }
+  .destacados .pgrid > .pcard > .pcard__kpis .pcard__kpi > span {
+    font-size: 9px;
+    letter-spacing: 0.03em;
+  }
+  .destacados .pgrid > .pcard > .pcard__kpis .pcard__kpi b {
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .destacados .pgrid > .pcard > .pcard__kpis .pcard__kpi .nd {
+    font-size: 11.5px;
+    white-space: normal;
+  }
+  .destacados .pgrid > .pcard > .pcard__kpis .pcard__kpi--rating {
+    order: -1;
+  }
+  .destacados .pgrid > .pcard > .pcard__mx,
+  .destacados .pgrid > .pcard > .pcard__foot {
+    display: none;
+  }
+}

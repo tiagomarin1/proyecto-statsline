@@ -100,7 +100,22 @@ export default function TarjetaJugador({
               ))}
             </div>
           )}
-          <h3 className="pcard__nombre">{j.nombre_completo}</h3>
+          <h3 className="pcard__nombre">
+            {/* UI-023: la foto y el nombre abren la vista rápida (el botón cubre la cabecera) */}
+            {onVistaRapida ? (
+              <button
+                className="pcard__abrir"
+                type="button"
+                aria-label={`Vista rápida de ${j.nombre_completo}`}
+                title="Vista rápida"
+                onClick={(e) => onVistaRapida(j, e.currentTarget)}
+              >
+                {j.nombre_completo}
+              </button>
+            ) : (
+              j.nombre_completo
+            )}
+          </h3>
           <p className="pcard__sub">
             {j.posicion ? POSICIONES[j.posicion] : 'Posición no disponible'} ·{' '}
             {j.edad !== null ? `${j.edad} años` : 'Edad no disponible'}
@@ -148,7 +163,7 @@ export default function TarjetaJugador({
         >
           <span>Rating</span>
           <b>
-            <Dato valor={j.rating} />
+            <Dato valor={j.rating} decimales={2} />
           </b>
         </div>
       </div>
@@ -188,16 +203,6 @@ export default function TarjetaJugador({
             />
             <span>Comparar</span>
           </label>
-        )}
-        {onVistaRapida && (
-          <button
-            className="btn btn--ghost btn--sm pcard__rapida"
-            type="button"
-            aria-label={`Vista rápida de ${j.nombre_completo}`}
-            onClick={(e) => onVistaRapida(j, e.currentTarget)}
-          >
-            Vista rápida
-          </button>
         )}
         <Link
           className="btn btn--primary btn--sm"

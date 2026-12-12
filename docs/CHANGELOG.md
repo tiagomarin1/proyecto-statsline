@@ -3,8 +3,15 @@
 Se agrega una línea cada vez que una feature pasa a `hecho`, en el mismo commit.
 
 ## 2026-12-12 (revisión de datos: trayectoria y valor de mercado)
-- JUG-003: el club actual de la trayectoria suma la temporada de la estadística vigente (RN-032, propuesta). Antes, en la ficha de Sebastián Villa el club actual terminaba en 2025 y un club anterior mostraba 2026. Los clubes con nombre repetido ya no chocan en la lista.
+- JUG-003: el club actual de la trayectoria suma la temporada de la estadística vigente (RN-032, aprobada por el PO el 12/12/2026). Antes, en la ficha de Sebastián Villa el club actual terminaba en 2025 y un club anterior mostraba 2026. Los clubes con nombre repetido ya no chocan en la lista.
 - DAT-002: verificado que los € 9.000.000 de Santiago Beltrán son de su propia fila de Transfermarkt y no de Lucas Beltrán. No cambia el cruce; se suman las dos filas reales al fixture con sus tests.
+
+## 2026-12-12 (Buscar en celular y tablet)
+- UI-023 (en testing):
+  - La pantalla de filtros muestra "Destacados del ascenso": los 3 de mayor rating de cada liga del ascenso con datos (RN-054, propuesta).
+  - En celular, las tarjetas van de a dos en formato compacto, y los destacados son filas horizontales para que los 3 se vean de una. En tablet, la última que queda sola y los destacados pasan a formato horizontal.
+  - Tocar la foto o el nombre abre la vista rápida, y el pie queda con "Comparar" y "Ver ficha".
+  - El rating va siempre con 2 decimales y las recuperaciones con 1. En la ficha, los minutos no llevan decimales.
 
 ## 2026-12-12 (espera de Buscar)
 - UI-022 (en testing): la primera carga de Buscar usa el esqueleto de tarjetas de UI-005 y, si pasan 4 segundos, avisa "Está tardando más de lo normal. Seguimos buscando…".

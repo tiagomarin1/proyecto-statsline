@@ -507,7 +507,7 @@ Usada en: DAT-003.
 - Las temporadas de cada club se agrupan en **tramos de años consecutivos**. Si hay un hueco, son tramos separados. Los tramos de un club van del más reciente al más viejo.
 - Los clubes se ordenan por su **último año, del más reciente al más viejo**. Los clubes sin años van al final, con "Sin año".
 - **El club actual** (el equipo de la estadística elegida por RN-017) va primero con la marca "Actual", aunque no figure en la trayectoria que trajo la API.
-- **El club actual suma la temporada de la estadística vigente (propuesta, 12/12/2026).** Si el jugador tiene estadística de 2026 con ese club, el club muestra 2026 aunque `/players/teams` todavía no lo informe. Es un dato propio (RN-017), no se inventa. No se borra ningún año que trajo la API para otros clubes: si dos clubes comparten un año, se muestran los dos (puede ser un pase a mitad de año).
+- **El club actual suma la temporada de la estadística vigente (aprobada por el PO el 12/12/2026).** Si el jugador tiene estadística de 2026 con ese club, el club muestra 2026 aunque `/players/teams` todavía no lo informe. Es un dato propio (RN-017), no se inventa. No se borra ningún año que trajo la API para otros clubes: si dos clubes comparten un año, se muestran los dos (puede ser un pase a mitad de año).
   - **Ejemplo (ficha de Sebastián Villa, 12/12/2026):** la API trae Boca Juniors [2018 a 2023, 2026], Independ. Rivadavia [2024, 2025] y Beroe sin años; la estadística vigente es de 2026 con Independ. Rivadavia. Antes se veía "Independ. Rivadavia (Actual) 2024–2025" con "Boca Juniors 2026 · 2018–2023" debajo, como si el club actual hubiera terminado antes que el anterior. Ahora se muestra:
 
 ```
@@ -658,6 +658,19 @@ Usada en: JUG-004, UI-010, CMP-007 y CMP-002.
 
 Usada en: BUS-011.
 
+### RN-054 Destacados del ascenso en la pantalla de filtros (propuesta, 12/12/2026)
+
+> Pedido del PO (12/12/2026): que al entrar a Buscar no se vea solo el formulario, sino jugadores que se destacan en el ascenso. El criterio de abajo es la propuesta.
+
+- Se muestran en la pantalla de filtros de Buscar (antes de "Ver resultados"), sin depender de los filtros que se estén cargando.
+- **Ascenso:** todas las ligas del MVP menos la Liga Profesional. Las que no tienen datos (`cobertura = sin_datos`) no aportan.
+- De cada liga del ascenso, los **3 de mayor rating** con **al menos 900 minutos** en la temporada vigente, igual que RN-050. Nunca se ordenan ligas distintas entre sí (RN-029): cada grupo se elige dentro de su liga y se muestran en el orden del selector.
+- **Inferiores:** no entran. API-Football no trae datos de divisiones juveniles (fuera del alcance de datos).
+
+**Ejemplo:** Primera Nacional tiene a A (7,38, 1.900 min), B (7,20, 2.400 min), C (7,15, 950 min) y D (7,60, 600 min); Torneo Federal A tiene a E (7,35) y F (7,10); Primera B Metropolitana no tiene datos. Se muestran A, B y C (D queda afuera por minutos), y después E y F.
+
+Usada en: UI-023.
+
 ### RN-051 Percentil de una métrica (aprobada por el PO el 12/12/2026)
 
 - Dice qué porcentaje de los jugadores comparables tiene un valor **menor** en esa métrica. Se calcula para % de pases, % de duelos ganados, recuperaciones por partido y rating.
@@ -703,8 +716,9 @@ Usada en: JUG-008.
 
 ## Pendientes
 
-- **PO:** validar el agregado de RN-032 **(propuesta, 12/12/2026)**: el club actual suma la temporada de la estadística vigente (JUG-003), y decidir qué hacer con un año de otro club que coincide con la temporada vigente (caso Villa).
+- **PO:** decidir qué hacer con un año de otro club que coincide con la temporada vigente sin estadística que lo respalde (RN-032, caso Villa: Boca 2026). ~~Validar que el club actual sume la temporada vigente~~: aprobado el 12/12/2026.
 - **PO:** validar RN-052 **(propuesta)**: fortalezas y debilidad del panel lateral (UI-019).
+- **PO:** validar RN-054 **(propuesta)**: destacados del ascenso en la pantalla de filtros (UI-023): 3 por liga, 900 minutos.
 - **PO:** validar RN-050 **(propuesta)**: destacados de la búsqueda (BUS-011), con 3 jugadores y 900 minutos como mínimo.
 - ~~**PO:** validar RN-037 **(propuesta)**: lectura de las barras de la comparación (CMP-004).~~ Confirmada por el equipo el 27/11/2026 (CMP-007).
 - ~~**PO:** validar RN-035: búsqueda por nombre (BUS-010).~~ Cerrada como decisión del equipo, Cilento, 26/11/2026.

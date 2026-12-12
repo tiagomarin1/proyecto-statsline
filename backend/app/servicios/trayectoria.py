@@ -6,7 +6,7 @@
   nombre). Los clubes sin años van al final y con tramos vacíos.
 - El club actual va primero y marcado, aunque no figure en la trayectoria que trajo la API: se
   reconoce por el id de API-Football o, si el equipo no lo tiene, por el nombre.
-- El club actual suma la temporada de la estadística vigente **(propuesta, 12/12/2026)**: el
+- El club actual suma la temporada de la estadística vigente (aprobada por el PO, 12/12/2026): el
   jugador jugó ahí ese año aunque `/players/teams` todavía no lo informe.
 """
 
