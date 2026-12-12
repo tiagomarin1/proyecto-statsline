@@ -14,7 +14,7 @@ from app.esquemas.seguimiento import RespuestaGuardado
 from app.modelos import Jugador, Seguimiento
 from app.repositorios import jugador as repositorio_jugador
 from app.repositorios import seguimiento as repositorio_seguimiento
-from app.servicios.busqueda import a_jugador_resumen, consulta_base
+from app.servicios.busqueda import a_resumenes, consulta_base
 from app.servicios.nombre_completo import nombre_completo
 
 # Más que suficiente para una lista personal; se pagina en el frontend si hiciera falta
@@ -51,7 +51,7 @@ def listar(session: Session, usuario_id: int, hoy: date) -> list[JugadorResumen]
         .order_by(guardado.creado_en.desc(), Jugador.id.desc())
     )
     filas = repositorio_jugador.listar(session, consulta, MAXIMO_JUGADORES_EN_LISTA, 0)
-    return [a_jugador_resumen(fila, hoy) for fila in filas]
+    return a_resumenes(session, filas, hoy)
 
 
 def guardar(session: Session, usuario_id: int, jugador_id: int) -> tuple[RespuestaGuardado, bool]:

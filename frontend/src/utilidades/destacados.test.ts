@@ -80,6 +80,15 @@ describe('BUS-011 consultasPorLiga (RN-050 sin liga)', () => {
     { id: 2, nombre: 'Primera Nacional', cobertura: 'completa', temporada_actual: 2026 },
   ] as Liga[];
 
+  it('test_ui_021_no_pide_a_las_ligas_sin_datos', () => {
+    const conSinDatos = [
+      ...ligas,
+      { id: 3, nombre: 'Primera C', cobertura: 'sin_datos', temporada_actual: 2026 },
+    ] as Liga[];
+    const consultas = consultasPorLiga(new URLSearchParams('ver=1'), conSinDatos);
+    expect(consultas.map((c) => c.get('liga_id'))).toEqual(['1', '2']);
+  });
+
   it('test_bus_011_un_pedido_por_liga_con_el_mejor_de_cada_una', () => {
     const consultas = consultasPorLiga(new URLSearchParams('posicion=defensor&ver=1'), ligas);
     expect(consultas.map((c) => c.get('liga_id'))).toEqual(['1', '2']);

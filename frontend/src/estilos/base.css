@@ -1096,3 +1096,12 @@ select.input::-ms-expand { display: none; }
 /* UI-020: nota de método en gris, con ícono "i" */
 .cmp__aviso--info { display: flex; align-items: flex-start; gap: 10px; background: var(--surface-2); color: var(--fg-muted); border: 1px solid var(--line); }
 .cmp__aviso-i { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--fg-faint); color: var(--fg-faint); font: 700 11px var(--font-body); font-style: italic; }
+
+/* UI-021: tarjetas de espera mientras llega la primera página */
+.pcard--esperando { min-height: 260px; display: flex; flex-direction: column; gap: 14px; padding: 20px; }
+.pcard--esperando span { display: block; height: 14px; border-radius: 999px; background: var(--surface-3); animation: esperando 1.2s ease-in-out infinite alternate; }
+.pcard--esperando span:first-child { width: 60%; height: 18px; }
+.pcard--esperando span:nth-child(2) { width: 40%; }
+.pcard--esperando span:last-child { margin-top: auto; height: 48px; border-radius: 12px; }
+@keyframes esperando { from { opacity: .45; } to { opacity: .9; } }
+@media (prefers-reduced-motion: reduce) { .pcard--esperando span { animation: none; } }

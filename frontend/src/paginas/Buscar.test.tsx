@@ -950,3 +950,22 @@ describe('UI-019: panel lateral desde los resultados', () => {
     expect(boton).toHaveFocus();
   });
 });
+
+describe('UI-021: mientras llegan los candidatos', () => {
+  afterEach(() => buscarMock.mockReset());
+
+  it('test_ui_021_la_primera_carga_muestra_tarjetas_de_espera', async () => {
+    buscarMock.mockReturnValue(new Promise(() => {}));
+    renderizar(RESULTADOS);
+    expect(await screen.findByRole('status')).toHaveTextContent('Buscando jugadores…');
+    expect(document.querySelectorAll('.pcard--esperando').length).toBeGreaterThan(0);
+  });
+
+  it('test_ui_021_cuando_llegan_desaparecen', async () => {
+    buscarMock.mockResolvedValue(respuesta([jugador(1)]));
+    renderizar(RESULTADOS);
+    expect(await screen.findByText('Jugador 1')).toBeInTheDocument();
+    expect(screen.queryByText('Buscando jugadores…')).toBeNull();
+    expect(document.querySelector('.pcard--esperando')).toBeNull();
+  });
+});

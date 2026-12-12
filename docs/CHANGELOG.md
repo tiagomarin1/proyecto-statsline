@@ -2,6 +2,9 @@
 
 Se agrega una línea cada vez que una feature pasa a `hecho`, en el mismo commit.
 
+## 2026-12-12 (Buscar más rápido)
+- UI-021 (en testing): los percentiles se calculan una vez por pedido y solo para las ligas de la página, no en cada conteo. Con 5.300 jugadores, la búsqueda sin filtros pasó de 1,6 s a 0,07 s. Los destacados ya no se piden a las ligas sin datos, la primera carga muestra tarjetas de espera y el pie ya no dice "Equipo 04 · UADE".
+
 ## 2026-12-12 (métricas por posición y tanda de revisión)
 - JUG-008 (en testing): la tarjeta muestra cuatro métricas según la posición (RN-053, aprobada por el PO): el delantero ve goles y asistencias, el arquero minutos, partidos y rating, etc. `GET /jugadores` suma `partidos_jugados`, `goles` y `asistencias`.
 - UI-020 (en testing): el panel lateral trae la ficha y, sin percentil, dice cuánto está sobre o bajo el promedio de la posición ("+9 pts sobre el promedio"), y suma goles y asistencias. La ficha dice "+9 pts" en los porcentajes y sus datos clave son Goles, Asistencias, Rating y Minutos (la edad queda arriba). El comparador marca al mejor como "Líder", el más bajo queda solo con el color (RN-006), el aviso de fuentes es una nota gris con "i" y avisa si las posiciones son distintas. La barra superior es opaca y cambia el subtítulo del inicio.

@@ -5,6 +5,7 @@ from datetime import date
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import event
 from sqlalchemy.orm import Session
 
 from app.modelos import Liga
@@ -131,3 +132,69 @@ def test_jug007_la_ficha_trae_los_percentiles(cliente_con_sesion: TestClient, se
 
     assert respuesta.status_code == 200
     assert respuesta.json()["percentiles"]["duelos_ganados_pct"] == 100
+
+
+# UI-021: los percentiles se calculan una vez por pedido, solo para las ligas de la página
+
+
+def test_ui021_con_un_filtro_el_percentil_sigue_siendo_contra_toda_la_liga(
+    cliente_con_sesion: TestClient, session: Session
+):
+    liga = crear_liga(session)
+    jugadores = [_defensor(session, liga, duelos_ganados=40 + i) for i in range(11)]
+
+    # El filtro deja uno solo, pero se compara con los 11 de su liga y posición
+    percentiles = _percentiles(cliente_con_sesion, liga_id=liga.id, duelos_min=50)
+
+    assert percentiles[jugadores[-1].id]["duelos_ganados_pct"] == 100
+    assert percentiles[jugadores[10].id]["duelos_ganados_pct"] == 100
+
+
+def test_ui021_la_segunda_pagina_tambien_trae_percentiles(
+    cliente_con_sesion: TestClient, session: Session
+):
+    liga = crear_liga(session)
+    for i in range(11):
+        _defensor(session, liga, duelos_ganados=40 + i)
+
+    respuesta = cliente_con_sesion.get(
+        URL, params={"liga_id": liga.id, "tamano": 5, "pagina": 2, "orden": "rating"}
+    )
+
+    filas = respuesta.json()["resultados"]
+    assert len(filas) == 5
+    assert all(f["percentiles"]["duelos_ganados_pct"] is not None for f in filas)
+
+
+def test_ui021_la_lista_de_seguimiento_trae_percentiles(
+    cliente_con_sesion: TestClient, session: Session
+):
+    liga = crear_liga(session)
+    jugadores = [_defensor(session, liga, duelos_ganados=40 + i) for i in range(11)]
+    cliente_con_sesion.post("/api/v1/seguimiento", json={"jugador_id": jugadores[-1].id})
+
+    respuesta = cliente_con_sesion.get("/api/v1/seguimiento")
+
+    assert respuesta.json()[0]["percentiles"]["duelos_ganados_pct"] == 100
+
+
+def test_ui021_los_conteos_no_calculan_percentiles(
+    cliente_con_sesion: TestClient, session: Session
+):
+    liga = crear_liga(session)
+    for i in range(11):
+        _defensor(session, liga, duelos_ganados=40 + i)
+    sentencias: list[str] = []
+
+    def anotar(_conexion, _cursor, sql, *_args):
+        sentencias.append(sql)
+
+    motor = session.get_bind().engine
+    event.listen(motor, "before_cursor_execute", anotar)
+    try:
+        cliente_con_sesion.get(URL, params={"liga_id": liga.id, "duelos_min": 45})
+    finally:
+        event.remove(motor, "before_cursor_execute", anotar)
+
+    # Listado, conteo y excluidos por dato faltante: solo el listado necesita los percentiles
+    assert sum("percent_rank" in s for s in sentencias) == 1
