@@ -68,7 +68,8 @@ def test_jug003_la_ficha_trae_la_trayectoria_agrupada_con_el_club_actual_primero
     ficha = cliente_con_sesion.get(f"{URL}/{jugador.id}").json()
 
     assert ficha["trayectoria"] == [
-        {"club": "Deportivo Merlo", "actual": True, "tramos": [{"desde": 2024, "hasta": 2025}]},
+        # 2026 sale de la estadística vigente (propuesta de RN-032, 12/12/2026)
+        {"club": "Deportivo Merlo", "actual": True, "tramos": [{"desde": 2024, "hasta": 2026}]},
         {"club": "Atlanta", "actual": False, "tramos": [{"desde": 2023, "hasta": 2023}]},
         {
             "club": "Chacarita Juniors",
@@ -99,7 +100,9 @@ def test_jug003_un_jugador_sincronizado_sin_historial_muestra_solo_su_club_actua
 
     ficha = cliente_con_sesion.get(f"{URL}/{jugador.id}").json()
 
-    assert ficha["trayectoria"] == [{"club": "Deportivo Merlo", "actual": True, "tramos": []}]
+    assert ficha["trayectoria"] == [
+        {"club": "Deportivo Merlo", "actual": True, "tramos": [{"desde": 2026, "hasta": 2026}]}
+    ]
 
 
 def test_jug003_un_club_actual_que_no_esta_en_la_trayectoria_se_muestra_igual(
@@ -143,3 +146,35 @@ def test_jug003_la_trayectoria_de_un_jugador_no_se_mezcla_con_la_de_otro(
     ficha = cliente_con_sesion.get(f"{URL}/{jugador.id}").json()
 
     assert [c["club"] for c in ficha["trayectoria"]] == ["Deportivo Merlo"]
+
+
+def test_jug003_propuesta_caso_villa_el_club_actual_llega_a_la_temporada_vigente(
+    cliente_con_sesion: TestClient, session: Session
+):
+    """Revisión del 12/12/2026: /players/teams trae Boca con 2026 y el club actual hasta 2025."""
+    liga = crear_liga(session, nombre="Liga Profesional", temporada_actual=2026)
+    rivadavia = crear_equipo(session, nombre="Independ. Rivadavia", id_api_football=473)
+    jugador = crear_jugador(session, nombre="S. Villa")
+    crear_estadistica(session, jugador=jugador, liga=liga, equipo=rivadavia, minutos_jugados=1800)
+    jugador.trayectoria_sincronizada_en = ahora_utc()
+    for temporada in (2018, 2019, 2020, 2021, 2022, 2023, 2026):
+        _paso(session, jugador, 451, "Boca Juniors", temporada)
+    for temporada in (2024, 2025):
+        _paso(session, jugador, 473, "Independ. Rivadavia", temporada)
+    _paso(session, jugador, 2276, "Beroe", None)
+
+    ficha = cliente_con_sesion.get(f"{URL}/{jugador.id}").json()
+
+    assert ficha["trayectoria"] == [
+        {
+            "club": "Independ. Rivadavia",
+            "actual": True,
+            "tramos": [{"desde": 2024, "hasta": 2026}],
+        },
+        {
+            "club": "Boca Juniors",
+            "actual": False,
+            "tramos": [{"desde": 2026, "hasta": 2026}, {"desde": 2018, "hasta": 2023}],
+        },
+        {"club": "Beroe", "actual": False, "tramos": []},
+    ]

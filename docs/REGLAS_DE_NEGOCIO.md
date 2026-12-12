@@ -78,6 +78,8 @@ Se aplica el paso 3 igual: solo vale si queda exactamente una fila. Si dos jugad
 
 **Pendiente de validar con el PO.** Implementado en DAT-002 (`servicios/valor_mercado.py`).
 
+**Caso verificado (revisión externa del 12/12/2026):** se sospechó que los € 9.000.000 de Santiago Beltrán (arquero de River, nacido el 2004-10-04) eran de Lucas Beltrán. No lo son: en el `players.csv` del 6/7/2026 Santiago Beltrán tiene su propia fila (`player_id` 1138089, Goalkeeper, River Plate) con `market_value_in_eur` = 9000000. Lucas Beltrán es otra fila (628366, nacido el 2001-03-29, € 8.000.000). Como el cruce exige la misma fecha de nacimiento en los dos pasos (2 y 2b), un apellido compartido nunca alcanza para tomar el valor de otro. Queda cubierto con las dos filas reales en el fixture de Transfermarkt.
+
 **Cobertura medida (28/10)** con los jugadores reales de los fixtures de API-Football y el `players.csv` completo (detalle en `INTEGRACIONES_EXTERNAS.md`):
 
 | Muestra | Solo paso 2 | Con el paso 2b |
@@ -505,6 +507,16 @@ Usada en: DAT-003.
 - Las temporadas de cada club se agrupan en **tramos de años consecutivos**. Si hay un hueco, son tramos separados. Los tramos de un club van del más reciente al más viejo.
 - Los clubes se ordenan por su **último año, del más reciente al más viejo**. Los clubes sin años van al final, con "Sin año".
 - **El club actual** (el equipo de la estadística elegida por RN-017) va primero con la marca "Actual", aunque no figure en la trayectoria que trajo la API.
+- **El club actual suma la temporada de la estadística vigente (aprobada por el PO el 12/12/2026).** Si el jugador tiene estadística de 2026 con ese club, el club muestra 2026 aunque `/players/teams` todavía no lo informe. Es un dato propio (RN-017), no se inventa. No se borra ningún año que trajo la API para otros clubes: si dos clubes comparten un año, se muestran los dos (puede ser un pase a mitad de año).
+  - **Ejemplo (ficha de Sebastián Villa, 12/12/2026):** la API trae Boca Juniors [2018 a 2023, 2026], Independ. Rivadavia [2024, 2025] y Beroe sin años; la estadística vigente es de 2026 con Independ. Rivadavia. Antes se veía "Independ. Rivadavia (Actual) 2024–2025" con "Boca Juniors 2026 · 2018–2023" debajo, como si el club actual hubiera terminado antes que el anterior. Ahora se muestra:
+
+```
+Independ. Rivadavia (Actual)   2024–2026
+Boca Juniors                   2026 · 2018–2023
+Beroe                          Sin año
+```
+
+  - **A validar con el PO:** el 2026 de Boca lo trae API-Football. No se pudo confirmar contra la API (sin clave en el entorno local). Si es un dato viejo de la API, hay que decidir si se descarta un año de otro club que coincide con la temporada vigente sin estadística propia que lo respalde.
 - Si la trayectoria nunca se sincronizó, se muestra "Trayectoria no disponible" (RN-008). Si solo figura el club actual, se muestra ese club con la leyenda "No hay clubes anteriores registrados".
 
 **Ejemplo** (datos reales de un jugador de Primera B Metropolitana): Deportivo Merlo [2024, 2025], Atlanta [2023], Alvarado [2020, 2021, 2022], San Martín de Tucumán [2018, 2019], Villa Dálmine [2013, 2014, 2015], Chacarita Juniors [2008, 2010, 2011, 2012, 2016, 2017]. Se muestra:
@@ -704,6 +716,7 @@ Usada en: JUG-008.
 
 ## Pendientes
 
+- **PO:** decidir qué hacer con un año de otro club que coincide con la temporada vigente sin estadística que lo respalde (RN-032, caso Villa: Boca 2026). ~~Validar que el club actual sume la temporada vigente~~: aprobado el 12/12/2026.
 - **PO:** validar RN-052 **(propuesta)**: fortalezas y debilidad del panel lateral (UI-019).
 - **PO:** validar RN-054 **(propuesta)**: destacados del ascenso en la pantalla de filtros (UI-023): 3 por liga, 900 minutos.
 - **PO:** validar RN-050 **(propuesta)**: destacados de la búsqueda (BUS-011), con 3 jugadores y 900 minutos como mínimo.

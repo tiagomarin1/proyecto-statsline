@@ -6,6 +6,8 @@
   nombre). Los clubes sin años van al final y con tramos vacíos.
 - El club actual va primero y marcado, aunque no figure en la trayectoria que trajo la API: se
   reconoce por el id de API-Football o, si el equipo no lo tiene, por el nombre.
+- El club actual suma la temporada de la estadística vigente (aprobada por el PO, 12/12/2026): el
+  jugador jugó ahí ese año aunque `/players/teams` todavía no lo informe.
 """
 
 from collections.abc import Iterable
@@ -28,6 +30,8 @@ class ClubActual:
     # None si el equipo solo existe en Sportmonks
     id_club: int | None
     nombre: str
+    # La temporada de esa estadística. None si no se conoce
+    temporada: int | None = None
 
 
 @dataclass(frozen=True)
@@ -49,12 +53,16 @@ def armar_trayectoria(
             temporadas.add(paso.temporada)
 
     id_actual = _buscar_club_actual(clubes, club_actual)
+    temporada_actual = club_actual.temporada if club_actual is not None else None
+    if id_actual is not None and temporada_actual is not None:
+        clubes[id_actual][1].add(temporada_actual)
     resultado = [
         ClubTrayectoria(nombre, id_club == id_actual, _tramos(temporadas))
         for id_club, (nombre, temporadas) in sorted(clubes.items(), key=_orden)
     ]
     if club_actual is not None and id_actual is None:
-        resultado.insert(0, ClubTrayectoria(club_actual.nombre, True, []))
+        temporadas_actual = {temporada_actual} if temporada_actual is not None else set()
+        resultado.insert(0, ClubTrayectoria(club_actual.nombre, True, _tramos(temporadas_actual)))
     else:
         # El club actual va primero; el resto conserva su orden
         resultado.sort(key=lambda c: not c.actual)

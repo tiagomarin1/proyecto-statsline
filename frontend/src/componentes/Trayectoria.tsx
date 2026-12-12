@@ -19,8 +19,9 @@ export default function Trayectoria({ trayectoria }: { trayectoria: ClubEnTrayec
     <section className="card trayectoria">
       <h3>Trayectoria</h3>
       <ul className="trayectoria__lista">
-        {trayectoria.map((c) => (
-          <li key={c.club} className="trayectoria__item">
+        {/* Dos clubes distintos pueden llamarse igual: la clave lleva la posición */}
+        {trayectoria.map((c, i) => (
+          <li key={`${i}-${c.club}`} className="trayectoria__item">
             <span className="trayectoria__club">
               {c.club}
               {c.actual && <span className="chip chip--accent">Actual</span>}

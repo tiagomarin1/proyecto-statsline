@@ -22,7 +22,7 @@ def _por_id(filas):
 def test_dat002_lee_las_columnas_que_usa_el_cruce():
     filas = _por_id(leer_jugadores_transfermarkt(MUESTRA))
 
-    assert len(filas) == 7
+    assert len(filas) == 9
     colidio = filas[491705]
     assert colidio.nombre == "Facundo Colidio"
     assert colidio.fecha_nacimiento == date(2000, 1, 4)
@@ -40,7 +40,7 @@ def test_dat002_lee_el_csv_comprimido_como_lo_publica_el_dataset(tmp_path: Path)
     with MUESTRA.open("rb") as origen, gzip.open(comprimido, "wb") as destino:
         shutil.copyfileobj(origen, destino)
 
-    assert len(leer_jugadores_transfermarkt(comprimido)) == 7
+    assert len(leer_jugadores_transfermarkt(comprimido)) == 9
 
 
 def test_dat002_una_fecha_que_no_se_entiende_queda_none(tmp_path: Path):

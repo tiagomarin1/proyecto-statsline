@@ -144,3 +144,13 @@ def test_dat002_un_cruce_sin_valor_en_el_csv_queda_cruzado_con_valor_none():
 
     assert cruce.resultado == ResultadoCruce.cruzado
     assert cruce.fila.valor_mercado_eur is None
+
+
+def test_dat002_rn002_mismo_apellido_y_otra_fecha_no_cruza_ni_por_palabras():
+    """Revisión del 12/12/2026: el apellido solo nunca alcanza; la fecha manda."""
+    santiago = _jugador(
+        nombre="S. Beltrán", nombre_pila="Santiago", apellido="Beltrán", fecha=date(2004, 10, 4)
+    )
+    lucas = _fila(628366, nombre="Lucas Beltrán", fecha=date(2001, 3, 29), valor=8_000_000)
+
+    assert cruzar_jugadores([santiago], [lucas])[1].resultado == ResultadoCruce.sin_coincidencia
