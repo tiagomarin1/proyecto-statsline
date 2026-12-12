@@ -2,6 +2,9 @@
 
 Se agrega una línea cada vez que una feature pasa a `hecho`, en el mismo commit.
 
+## 2026-12-12 (espera de Buscar)
+- UI-022 (en testing): la primera carga de Buscar usa el esqueleto de tarjetas de UI-005 y, si pasan 4 segundos, avisa "Está tardando más de lo normal. Seguimos buscando…".
+
 ## 2026-12-12 (Buscar más rápido)
 - UI-021 (en testing): los percentiles se calculan una vez por pedido y solo para las ligas de la página, no en cada conteo. Con 5.300 jugadores, la búsqueda sin filtros pasó de 1,6 s a 0,07 s. Los destacados ya no se piden a las ligas sin datos, la primera carga muestra tarjetas de espera y el pie ya no dice "Equipo 04 · UADE".
 

@@ -116,6 +116,7 @@ INF-001 → DAT-001 → DAT-002 → AUT-001 → AUT-002 → BUS-001..004 → BUS
 | UI-019 | Panel lateral del jugador en Buscar, con fortalezas y debilidad (RN-052, propuesta) | en testing | P1 | — (nueva) | — | specs/interfaz/UI-019.md |
 | UI-020 | Tanda de revisión: panel con promedios, ficha sin repetir, comparador con "Líder", barra opaca | en testing | P1 | — (nueva) | — | specs/interfaz/UI-020.md |
 | UI-021 | Buscar carga rápido (percentiles una vez por pedido), tarjetas de espera y pie sin "Equipo 04" | en testing | P1 | — (nueva) | — | specs/interfaz/UI-021.md |
+| UI-022 | La espera de Buscar usa el esqueleto de UI-005 y avisa si tarda | en testing | P1 | — (nueva) | — | specs/interfaz/UI-022.md |
 | CMP-007 | Comparación en filas apiladas y resumen final | en testing | P1 | — (nueva) | — | specs/comparacion/CMP-007.md |
 | CMP-002 | Exportar la comparación en PDF (pasa de R2 al MVP) | en testing | P1 | — | — | specs/comparacion/CMP-002.md |
 
