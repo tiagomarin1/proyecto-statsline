@@ -180,7 +180,8 @@ def _trayectoria(session: Session, fila) -> list[ClubEnTrayectoria] | None:
     if fila["trayectoria_sincronizada_en"] is None:
         return None
     pasos = repositorio_trayectoria.pasos_del_jugador(session, fila["id"])
-    clubes = armar_trayectoria(pasos, ClubActual(fila["equipo_id_api_football"], fila["equipo"]))
+    club_actual = ClubActual(fila["equipo_id_api_football"], fila["equipo"], fila["temporada"])
+    clubes = armar_trayectoria(pasos, club_actual)
     return [
         ClubEnTrayectoria(
             club=club.club,

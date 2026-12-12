@@ -131,3 +131,65 @@ def test_jug003_un_club_con_filas_con_y_sin_año_junta_todo_en_una_sola_entrada(
     trayectoria = armar_trayectoria(pasos, None)
 
     assert _resumen(trayectoria) == [("Racing", False, [(2021, 2022)])]
+
+
+# Caso de la revisión del 12/12/2026 (ficha de Sebastián Villa): /players/teams trae Boca con
+# 2026 y el club actual solo hasta 2025, aunque la estadística vigente es de 2026 con ese club
+CASO_VILLA = [
+    *_pasos(451, "Boca Juniors", 2018, 2019, 2020, 2021, 2022, 2023, 2026),
+    *_pasos(473, "Independ. Rivadavia", 2024, 2025),
+    *_pasos(2276, "Beroe", None),
+]
+
+
+def test_jug003_propuesta_el_club_actual_suma_la_temporada_de_la_estadistica_vigente():
+    trayectoria = armar_trayectoria(
+        CASO_VILLA, ClubActual(id_club=473, nombre="Independ. Rivadavia", temporada=2026)
+    )
+
+    assert _resumen(trayectoria) == [
+        ("Independ. Rivadavia", True, [(2024, 2026)]),
+        ("Boca Juniors", False, [(2026, 2026), (2018, 2023)]),
+        ("Beroe", False, []),
+    ]
+
+
+def test_jug003_propuesta_la_temporada_vigente_que_ya_figura_no_se_repite():
+    trayectoria = armar_trayectoria(
+        _pasos(8383, "Deportivo Merlo", 2024, 2025),
+        ClubActual(id_club=8383, nombre="Deportivo Merlo", temporada=2025),
+    )
+
+    assert _resumen(trayectoria) == [("Deportivo Merlo", True, [(2024, 2025)])]
+
+
+def test_jug003_propuesta_un_club_actual_que_no_trajo_la_api_muestra_su_temporada_vigente():
+    trayectoria = armar_trayectoria(
+        _pasos(1948, "Atlanta", 2023),
+        ClubActual(id_club=8383, nombre="Deportivo Merlo", temporada=2026),
+    )
+
+    assert _resumen(trayectoria) == [
+        ("Deportivo Merlo", True, [(2026, 2026)]),
+        ("Atlanta", False, [(2023, 2023)]),
+    ]
+
+
+def test_jug003_sin_temporada_vigente_el_club_actual_queda_como_lo_trajo_la_api():
+    trayectoria = armar_trayectoria(
+        CASO_VILLA, ClubActual(id_club=473, nombre="Independ. Rivadavia")
+    )
+
+    assert _resumen(trayectoria)[0] == ("Independ. Rivadavia", True, [(2024, 2025)])
+
+
+def test_jug003_los_años_de_cada_club_van_del_mas_reciente_al_mas_viejo_y_sin_año_al_final():
+    trayectoria = armar_trayectoria(
+        CASO_VILLA, ClubActual(id_club=473, nombre="Independ. Rivadavia", temporada=2026)
+    )
+
+    for club in trayectoria:
+        hastas = [tramo.hasta for tramo in club.tramos]
+        assert hastas == sorted(hastas, reverse=True)
+        assert all(tramo.desde <= tramo.hasta for tramo in club.tramos)
+    assert trayectoria[-1].tramos == []

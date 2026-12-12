@@ -54,4 +54,41 @@ describe('JUG-003: trayectoria en la ficha (RN-032)', () => {
 
     expect(screen.getByText('No hay clubes anteriores registrados')).toBeInTheDocument();
   });
+
+  it('caso Villa (revisión del 12/12/2026): años del más reciente al más viejo y "Sin año" al final', () => {
+    const villa: ClubEnTrayectoria[] = [
+      { club: 'Independ. Rivadavia', actual: true, tramos: [{ desde: 2024, hasta: 2026 }] },
+      {
+        club: 'Boca Juniors',
+        actual: false,
+        tramos: [
+          { desde: 2026, hasta: 2026 },
+          { desde: 2018, hasta: 2023 },
+        ],
+      },
+      { club: 'Beroe', actual: false, tramos: [] },
+    ];
+
+    render(<Trayectoria trayectoria={villa} />);
+
+    const items = screen.getAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual([
+      'Independ. RivadaviaActual2024–2026',
+      'Boca Juniors2026 · 2018–2023',
+      'BeroeSin año',
+    ]);
+  });
+
+  it('dos clubes con el mismo nombre se muestran los dos', () => {
+    render(
+      <Trayectoria
+        trayectoria={[
+          { club: 'Atlético', actual: true, tramos: [{ desde: 2025, hasta: 2026 }] },
+          { club: 'Atlético', actual: false, tramos: [{ desde: 2020, hasta: 2021 }] },
+        ]}
+      />,
+    );
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+  });
 });
