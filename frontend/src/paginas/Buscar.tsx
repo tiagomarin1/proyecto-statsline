@@ -10,7 +10,12 @@ import Paginacion from '../componentes/Paginacion';
 import TarjetaJugador from '../componentes/TarjetaJugador';
 import { useAvisar } from '../contexto/AvisosContext';
 import Esqueleto from '../componentes/Esqueleto';
-import { buscarDestacados, buscarJugadores, listarLigas } from '../servicios/jugadores';
+import {
+  buscarDestacados,
+  buscarDestacadosAscenso,
+  buscarJugadores,
+  listarLigas,
+} from '../servicios/jugadores';
 import { ErrorApi } from '../servicios/api';
 import { guardarPerfil, obtenerPerfil } from '../servicios/perfilBusqueda';
 import { alternarSeguimiento } from '../servicios/seguimiento';
@@ -34,7 +39,6 @@ import {
 import {
   CANTIDAD_DESTACADOS,
   consultaDestacados,
-  consultasDelAscenso,
   consultasPorLiga,
   etiquetasAscenso,
   etiquetasDestacados,
@@ -204,17 +208,18 @@ export default function Buscar() {
     };
   }, [params, viendo, ligas]);
 
-  // UI-023: solo dependen de las ligas, así escribir un filtro no los vuelve a pedir (RN-054)
+  // UI-024: un solo pedido, que sale enseguida (no espera a las ligas). Escribir un filtro no lo
+  // vuelve a pedir (RN-054). Si falla, no hay sección.
   useEffect(() => {
-    if (viendo || ligas.length === 0) return;
+    if (viendo) return;
     let vigente = true;
-    Promise.all(consultasDelAscenso(ligas).map((c) => buscarDestacados(c).catch(() => [])))
-      .then((porLiga) => vigente && setAscenso(porLiga.flat()))
+    buscarDestacadosAscenso()
+      .then((d) => vigente && setAscenso(d))
       .catch(() => vigente && setAscenso([]));
     return () => {
       vigente = false;
     };
-  }, [viendo, ligas]);
+  }, [viendo]);
 
   /** Aplica los filtros que llegan y conserva el orden si sigue disponible (RN-029); siempre
    *  vuelve a la página 1. */

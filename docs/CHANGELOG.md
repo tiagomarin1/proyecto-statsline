@@ -2,6 +2,9 @@
 
 Se agrega una línea cada vez que una feature pasa a `hecho`, en el mismo commit.
 
+
+## 2026-12-12 (destacados del ascenso más rápidos)
+- UI-024 (en testing): `GET /jugadores/destacados/ascenso` devuelve los destacados del ascenso (RN-054) en un solo pedido. Antes eran un pedido por liga, que además esperaba a que cargaran las ligas. El servidor los guarda 10 minutos en memoria y a cada usuario solo le marca cuáles sigue. La pantalla de filtros los pide apenas abre.
 ## 2026-12-12 (revisión de datos: trayectoria y valor de mercado)
 - JUG-003: el club actual de la trayectoria suma la temporada de la estadística vigente (RN-032, aprobada por el PO el 12/12/2026). Antes, en la ficha de Sebastián Villa el club actual terminaba en 2025 y un club anterior mostraba 2026. Los clubes con nombre repetido ya no chocan en la lista.
 - DAT-002: verificado que los € 9.000.000 de Santiago Beltrán son de su propia fila de Transfermarkt y no de Lucas Beltrán. No cambia el cruce; se suman las dos filas reales al fixture con sus tests.

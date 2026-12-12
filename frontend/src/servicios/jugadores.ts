@@ -12,6 +12,10 @@ export const buscarJugadores = (filtros: URLSearchParams) =>
 export const buscarDestacados = (consulta: URLSearchParams): Promise<JugadorResumen[]> =>
   buscarJugadores(consulta).then((r) => filtrarDestacados(r.resultados));
 
+/** UI-024: los destacados del ascenso de la pantalla de filtros (RN-054), en un solo pedido. */
+export const buscarDestacadosAscenso = () =>
+  pedirApi<JugadorResumen[]>('/jugadores/destacados/ascenso');
+
 /** Los filtros opcionales hacen que el backend calcule la coincidencia (RN-012). */
 export const obtenerFicha = (id: string, filtros: URLSearchParams) =>
   pedirApi<FichaJugador>(`/jugadores/${id}?${filtros}`);

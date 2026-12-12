@@ -118,6 +118,7 @@ INF-001 → DAT-001 → DAT-002 → AUT-001 → AUT-002 → BUS-001..004 → BUS
 | UI-021 | Buscar carga rápido (percentiles una vez por pedido), tarjetas de espera y pie sin "Equipo 04" | en testing | P1 | — (nueva) | — | specs/interfaz/UI-021.md |
 | UI-022 | La espera de Buscar usa el esqueleto de UI-005 y avisa si tarda | en testing | P1 | — (nueva) | — | specs/interfaz/UI-022.md |
 | UI-023 | Buscar con destacados del ascenso desde el inicio (RN-054, propuesta), tarjetas de a dos en celular, sin huérfanas en tablet, nombre que abre la vista rápida | en testing | P1 | — (nueva) | — | specs/interfaz/UI-023.md |
+| UI-024 | Destacados del ascenso en un solo pedido, guardados unos minutos en el servidor | en testing | P1 | — (nueva) | — | specs/interfaz/UI-024.md |
 | CMP-007 | Comparación en filas apiladas y resumen final | en testing | P1 | — (nueva) | — | specs/comparacion/CMP-007.md |
 | CMP-002 | Exportar la comparación en PDF (pasa de R2 al MVP) | en testing | P1 | — | — | specs/comparacion/CMP-002.md |
 
